@@ -4,6 +4,21 @@ import { SITE } from "../data/site";
 
 const releases = [
   {
+    version: "1.4.4",
+    date: "3 December 2026",
+    label: "Smaller binary and stricter MP3 handling",
+    summary:
+      "Shrinks the release binary to 3.0 MiB, handles stacked and padded ID3v2 MP3s consistently across playback and scanning, and hardens seeking and log warnings.",
+    changes: [
+      "Replaces clap with a small hand-written CLI parser and dispatches metadata parsing directly to FLAC, MP3, Ogg Vorbis, and WAV, trimming the stripped Linux binary from 3.3 MiB to 3.0 MiB while keeping PipeWire and ALSA real-time scheduling.",
+      "Accepts up to four stacked leading ID3v2 tags (including ID3v2.4 footers) and up to 16 KiB of post-ID3v2 zero padding before the first MPEG Layer III frame in both playback and metadata scanning.",
+      "Rejects seeks while a stop request is still in flight to the audio worker, so a seek right after stopping cannot overwrite the position or leave a stale seek target.",
+      "Bounds and escapes the log path and OS error reason separately in stderr log write warnings so long or backslash-heavy paths cannot truncate the failure reason.",
+      "Reports a bounded metadata warning during scanning for unsupported containers renamed to a scanned extension (such as Opus renamed to .ogg) or MP3s exceeding the ID3v2 prefix limits.",
+      "Reuses the decoder helper's PCM receive buffer across blocks and flushes decaying spectrum biquad filter states below 1e-30 to zero.",
+    ],
+  },
+  {
     version: "1.4.3",
     date: "22 November 2026",
     label: "Closing the terminal window",
@@ -223,7 +238,7 @@ const releases = [
     version: "1.1.1",
     date: "18 August 2026",
     label: "Reliability",
-    summary: "The release pipeline learned to guard against its own failures.",
+    summary: "Fixed the rustup download race in the release workflow.",
     changes: [
       "Materialises the pinned Rust toolchain before the release workflow's parallel cargo installs, eliminating the rustup download race that failed the 1.1.0 run.",
     ],
@@ -232,7 +247,7 @@ const releases = [
     version: "1.1.0",
     date: "18 August 2026",
     label: "Hardening",
-    summary: "The player became more resilient against malformed audio and unruly devices.",
+    summary: "Native PipeWire output, bounded scan time, and Symphonia 0.6.1.",
     changes: [
       "Updated Symphonia to 0.6.1 for its malformed-input hardening and decoder fixes.",
       "Limited cumulative metadata-helper work to one minute per scan, then continued discovery with filename-only entries and one visible warning.",
@@ -245,7 +260,7 @@ const releases = [
     version: "1.0.2",
     date: "13 August 2026",
     label: "Polish",
-    summary: "The finished player got a leaner, stricter release.",
+    summary: "Shared hard-link identity, pidfd helper waits, and a smaller binary.",
     changes: [
       "Made hard-linked paths share one verified asset, metadata parse, and Queue identity.",
       "Removed temporary allocations from natural path sorting and reduced the release binary size.",
@@ -257,7 +272,7 @@ const releases = [
     version: "1.0.1",
     date: "12 August 2026",
     label: "Spectrum",
-    summary: "The Player learned to follow the shape of the sound.",
+    summary: "Real-time 16-band audio spectrum in the Player pane.",
     changes: [
       "Added a compact, dependency-free 16-band spectrum driven by the audio reaching the output device.",
       "Kept stereo-width and opposite-polarity audio visible by combining independently filtered channel energy.",
@@ -281,7 +296,7 @@ const releases = [
     version: "0.4.0",
     date: "10 August 2026",
     label: "Desktop",
-    summary: "The terminal player learned to speak to the Linux desktop.",
+    summary: "MPRIS desktop media controls and the built-in key guide.",
     changes: [
       "Added MPRIS, global media keys, playerctl controls, and bounded metadata.",
       "Finished the built-in key guide, failure states, and installed-binary QA.",
@@ -292,7 +307,7 @@ const releases = [
     version: "0.3.0",
     date: "10 August 2026",
     label: "Playback",
-    summary: "Folders became a library, and Suzu began to dance.",
+    summary: "Library browsing, search, queue management, and local audio playback.",
     changes: [
       "Added the nested library, folder playlists, local search, and bounded Queue.",
       "Added MP3, FLAC, WAV/PCM, and Ogg/Vorbis playback with seeking, shuffle, and repeat.",
@@ -303,7 +318,7 @@ const releases = [
     version: "0.2.0",
     date: "10 August 2026",
     label: "Foundation",
-    summary: "The safe local foundation and terminal shell arrived.",
+    summary: "Strict root initialization, descriptor-relative scanning, and the terminal shell.",
     changes: [
       "Added strict root initialization, descriptor-relative scanning, private logs, and bounded parsing.",
       "Added the keyboard-first terminal interface and the canonical suzumushi command.",

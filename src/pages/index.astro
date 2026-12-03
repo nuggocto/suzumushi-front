@@ -22,17 +22,17 @@ const features = [
   },
   {
     title: "Pick up where you stopped",
-    description: "Your queue, current track, and playback position are saved. Reopen the player and press play when you're ready.",
+    description: "Suzumushi saves the queue, current track, and position on exit. Reopen it and press Space to resume.",
     sample: [["State: Paused   Volume 50%"], { rail: 86 / 220, time: "1:26 / 3:40" }, ["Session restored; Space resumes"]],
   },
   {
     title: "Use your media keys",
-    description: "Play, pause, and skip from the terminal or your desktop's media controls. Both control the same player.",
+    description: "Play, pause, seek, and skip from the terminal or your desktop's MPRIS media keys.",
     sample: [["playerctl --player=suzumushi play-pause"], ["playerctl --player=suzumushi next"], ["playerctl --player=suzumushi metadata"]],
   },
   {
     title: "Keep your library local",
-    description: "Audio and playlists live in your Suzumushi folders. No account, streaming service, or cloud library required.",
+    description: "Audio and playlists stay in plain folders inside your Suzumushi root, with no database or network access.",
     sample: [
       ["suzumushi/audio/"],
       ["├── library/"],
@@ -56,7 +56,7 @@ const steps = [
     <div class="hero-copy">
       <h1 id="hero-title" class="display">Keep your music close.</h1>
       <p class="hero-lede">
-        Suzumushi is a terminal music player for Linux. Browse your local library, build a queue, and return to your saved playback position. No account required.
+        Suzumushi is a fully local terminal audio player for Linux. It reads audio from folders, searches it, builds a queue, and picks up where you left off.
       </p>
       <div class="hero-install">
         <CommandBlock command={installerCommand} label="Install Suzumushi" />
@@ -91,7 +91,7 @@ const steps = [
   </section>
 
   <section class="section shell" aria-labelledby="features-title">
-    <h2 id="features-title" class="display section-heading">The essentials for everyday listening.</h2>
+    <h2 id="features-title" class="display section-heading">Three panes, all keyboard.</h2>
     <p class="measure section-lede">
       Your library on the left, playback in the middle, and the queue on the right. Suzu dances in a night meadow that grows with the music.
     </p>
@@ -146,7 +146,7 @@ const steps = [
                 <CommandBlock command={step.command} label={step.title} />
               ) : (
                 <p>
-                  Copy audio files or folders into <code>{step.path}</code>
+                  Copy folders, or copy or symlink audio files, into <code>{step.path}</code>
                 </p>
               )}
               {index === 2 && (
@@ -163,7 +163,7 @@ const steps = [
   </section>
 
   <section class="section closing shell" aria-labelledby="install-title">
-    <h2 id="install-title" class="display">Ready to listen?</h2>
+    <h2 id="install-title" class="display">Install Suzumushi.</h2>
     <p class="measure section-lede">Install with one command on x86-64 GNU/Linux, from the AUR on Arch Linux, or with the flake on NixOS.</p>
     <CommandBlock command={installerCommand} label="Install Suzumushi" />
     <p class="links small closing-links">

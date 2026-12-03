@@ -449,16 +449,16 @@ const keys = [
       extendShuffleOrder(ids);
       if (!state.current) {
         state.queueSelection = start;
-        startTrack(state.queue[start], true);
+        startTrack(state.queue[start], "Playing");
         refreshShuffleOrder();
       }
       return true;
     }
 
-    function startTrack(id: string, play: boolean) {
+    function startTrack(id: string, status: Status) {
       state.current = id;
       state.position = 0;
-      state.status = play ? "Playing" : "Paused";
+      state.status = status;
       state.queueSelection = state.queue.indexOf(id);
       if (state.shuffle) state.shuffleCursor = state.shuffleOrder.indexOf(id);
     }
@@ -479,7 +479,7 @@ const keys = [
           notify("Queue a track before starting playback");
           return;
         }
-        startTrack(state.queue[state.queueSelection] ?? state.queue[0], true);
+        startTrack(state.queue[state.queueSelection] ?? state.queue[0], "Playing");
         refreshShuffleOrder();
         notify("Playing");
         return;
@@ -520,11 +520,15 @@ const keys = [
     function skip(step: 1 | -1) {
       const next = neighbour(step);
       if (!next) {
-        notify("End of queue");
+        if (step === 1 && (state.status === "Playing" || state.status === "Paused")) {
+          stop("End of queue");
+        } else {
+          notify("End of queue");
+        }
         return;
       }
-      // Next and previous stay silent while playback is paused.
-      startTrack(next, state.status === "Playing");
+      // Next and previous preserve the current playback mode.
+      startTrack(next, state.status);
       notify(state.status === "Playing" ? `Playing: ${TRACKS[next].title}` : `Selected: ${TRACKS[next].title}`);
     }
 
@@ -546,7 +550,7 @@ const keys = [
       }
       const next = neighbour(1);
       if (next) {
-        startTrack(next, true);
+        startTrack(next, "Playing");
       } else {
         state.status = "Stopped";
         state.position = 0;
@@ -991,6 +995,7 @@ const keys = [
       if (handleKey(event)) {
         event.preventDefault();
         render();
+        syncAnimation();
       }
     });
 
@@ -998,14 +1003,43 @@ const keys = [
       button.addEventListener("click", () => {
         handleKey(new KeyboardEvent("keydown", { key: button.dataset.key }));
         render();
+        syncAnimation();
       });
     });
 
     // The audio clock always runs; the scene draws only while it is on screen,
     // about 30 times a second while it moves and 10 once it is still.
     let visible = false;
+    let rafId = 0;
+    let lastFrame = 0;
+
+    const frameLoop = (now: number) => {
+      rafId = 0;
+      if (!visible || document.hidden || reducedMotion.matches || state.closed || state.help) return;
+      const interval = meadow.moving(state.status) ? 33 : 100;
+      if (now - lastFrame >= interval) {
+        sceneSeconds += Math.min((now - lastFrame) / 1000, 0.1);
+        lastFrame = now;
+        drawScene();
+      }
+      rafId = window.requestAnimationFrame(frameLoop);
+    };
+
+    function syncAnimation() {
+      const shouldRun = visible && !document.hidden && !reducedMotion.matches && !state.closed && !state.help;
+      if (shouldRun && !rafId) {
+        lastFrame = performance.now();
+        rafId = window.requestAnimationFrame(frameLoop);
+      } else if (!shouldRun && rafId) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    }
+
     new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
+      if (visible) render();
+      syncAnimation();
     }).observe(term);
 
     let clock = performance.now();
@@ -1024,21 +1058,17 @@ const keys = [
       }
     }, 100);
 
-    let lastFrame = 0;
-    const frameLoop = (now: number) => {
-      window.requestAnimationFrame(frameLoop);
-      if (!visible || document.hidden || reducedMotion.matches) return;
-      const interval = meadow.moving(state.status) ? 33 : 100;
-      if (now - lastFrame < interval) return;
-      sceneSeconds += Math.min((now - lastFrame) / 1000, 0.1);
-      lastFrame = now;
-      drawScene();
-    };
-    window.requestAnimationFrame(frameLoop);
-
-    reducedMotion.addEventListener("change", render);
+    document.addEventListener("visibilitychange", () => {
+      if (visible && !document.hidden) render();
+      syncAnimation();
+    });
+    reducedMotion.addEventListener("change", () => {
+      render();
+      syncAnimation();
+    });
     window.addEventListener("resize", render, { passive: true });
     render();
+    syncAnimation();
   }
 </script>
 
