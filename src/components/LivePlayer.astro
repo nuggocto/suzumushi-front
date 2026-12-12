@@ -9,104 +9,151 @@ const keys = [
   { key: "x", label: "x", name: "Shuffle" },
   { key: "?", label: "?", name: "Key guide" },
 ] as const;
+
+const touchKeys = [
+  { key: "p", label: "Prev", name: "Previous track" },
+  { key: "n", label: "Next", name: "Next track" },
+  { key: "x", label: "Shuffle", name: "Shuffle" },
+  { key: "m", label: "Mute", name: "Mute" },
+  { key: "?", label: "?", name: "Key guide" },
+] as const;
 ---
 
-<figure class="live" data-live>
-  <div
-    class="term"
-    tabindex="0"
-    role="group"
-    aria-roledescription="interactive demo"
-    aria-label="Suzumushi player demo"
-    aria-describedby="live-hint"
-    data-term
-  >
-    <div class="screen" data-screen>
-      <section class="pane pane-library" data-pane="library" aria-label="Library">
-        <p class="pane-title" data-title></p>
-        <div class="rows" data-rows></div>
-      </section>
-      <section class="pane pane-player" data-pane="player" aria-label="Player">
-        <p class="pane-title" data-title></p>
-        <div class="player-body">
-          <div class="stage" data-stage>
-            <div class="stage-grid" data-grid>
-              <canvas class="meadow" data-meadow aria-hidden="true"></canvas>
-              <p class="line stage-title" data-now></p>
-              <svg class="suzu" data-suzu role="img" aria-label="Suzu, the bell cricket, in a night meadow"></svg>
+<section class="live" id="player" aria-labelledby="player-title" data-live>
+  <noscript><p>Enable JavaScript to try the interactive demo, or <a href="/install">install the player</a>.</p></noscript>
+  <audio preload="none"></audio>
+  <figure hidden>
+    <div class="intro">
+      <h2 class="title" id="player-title">
+        <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="var(--brass)" stroke-width="1.7" aria-hidden="true">
+          <path d="m2 5 6 6-6 6M10 17h10"/>
+        </svg>
+        Terminal demo
+      </h2>
+      <button type="button" class="demo-toggle small" data-toggle>
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+          <circle cx="10" cy="10" r="8.7" stroke="currentColor" stroke-width="1.5" fill="none"/>
+          <path class="play" d="M8 6.5 14 10 8 13.5Z"/>
+          <path class="pause" d="M7 6.5h2v7H7zm4 0h2v7h-2z"/>
+        </svg>
+        <span>Play demo</span>
+      </button>
+    </div>
+    <div class="pane-switch" role="group" aria-label="Terminal panes">
+      <button type="button" data-focus="library">Library</button>
+      <button type="button" data-focus="player">Player</button>
+      <button type="button" data-focus="queue">Queue</button>
+    </div>
+    <div
+      class="term"
+      tabindex="0"
+      role="group"
+      aria-roledescription="interactive demo"
+      aria-label="Suzumushi player demo"
+      aria-describedby="live-hint"
+      data-term
+    >
+      <div class="screen" data-screen>
+        <section class="pane pane-library" data-pane="library" aria-label="Library">
+          <p class="pane-title" data-title></p>
+          <div class="rows" data-rows></div>
+        </section>
+        <section class="pane pane-player" data-pane="player" aria-label="Player">
+          <p class="pane-title" data-title></p>
+          <div class="player-body">
+            <div class="stage" data-stage>
+              <div class="stage-grid" data-grid>
+                <canvas class="meadow" data-meadow aria-hidden="true"></canvas>
+                <p class="line stage-title" data-now></p>
+                <svg class="suzu" data-suzu role="img" aria-label="Suzu, the bell cricket, in a night meadow"></svg>
+              </div>
             </div>
+            <p class="line" aria-hidden="true"></p>
+            <p class="line" data-timeline>
+              <canvas class="rail" data-rail aria-hidden="true"></canvas><span>  </span><span data-elapsed></span><span class="dim"> / </span><span data-total></span>
+            </p>
+            <p class="line"><span data-state></span><span data-volume></span></p>
+            <p class="line" data-modes></p>
+            <p class="line" data-format></p>
           </div>
-          <p class="line" aria-hidden="true"></p>
-          <p class="line" data-timeline>
-            <canvas class="rail" data-rail aria-hidden="true"></canvas><span>  </span><span data-elapsed></span><span class="dim"> / </span><span data-total></span>
-          </p>
-          <p class="line"><span data-state></span><span data-volume></span></p>
-          <p class="line" data-modes></p>
-          <p class="line" data-format></p>
+        </section>
+        <section class="pane pane-queue" data-pane="queue" aria-label="Queue">
+          <p class="pane-title" data-title></p>
+          <div class="rows" data-queue></div>
+        </section>
+      </div>
+
+      <div class="help" data-help hidden>
+        <p class="pane-title"><span>Suzumushi Help</span></p>
+        <dl>
+          <dt>Navigation</dt>
+          <dd><span>Tab or Shift+Tab</span><span>focus Library, Player, or Queue</span></dd>
+          <dd><span>Up or Down, j or k</span><span>move the selection</span></dd>
+          <dd><span>Home or End, g or G</span><span>jump to the first or last item</span></dd>
+          <dt>Library and search</dt>
+          <dd><span>/</span><span>search artist, title, filename, and path</span></dd>
+          <dd><span>Enter</span><span>toggle folders; add tracks or playlists</span></dd>
+          <dd><span>Esc</span><span>close search</span></dd>
+          <dt>Queue</dt>
+          <dd><span>J or K</span><span>move the selected item down or up</span></dd>
+          <dd><span>d or Delete</span><span>remove item&nbsp;&nbsp;&nbsp; c clear Queue</span></dd>
+          <dt>Playback</dt>
+          <dd><span>Space</span><span>play or pause; Enter too, outside Library</span></dd>
+          <dd><span>s</span><span>stop&nbsp;&nbsp;&nbsp; p previous&nbsp;&nbsp;&nbsp; n next</span></dd>
+          <dd><span>Left or Right</span><span>seek back or forward five seconds</span></dd>
+          <dd><span>- or +</span><span>volume down or up&nbsp;&nbsp;&nbsp; m mute</span></dd>
+          <dd><span>x</span><span>shuffle&nbsp;&nbsp;&nbsp; r repeat</span></dd>
+          <dd><span>? or Esc</span><span>close help&nbsp;&nbsp;&nbsp; q quit&nbsp;&nbsp;&nbsp; Ctrl+c quit anywhere</span></dd>
+        </dl>
+      </div>
+
+      <div class="closed" data-closed hidden>
+        <p><span class="prompt">$</span> suzu</p>
+        <p class="closed-note">Suzumushi saved your queue and position. Press Enter to open it again.</p>
+      </div>
+
+      <div class="status" data-statusbar>
+        <p class="line" data-status-keys></p>
+        <p class="line" data-status-playback></p>
+      </div>
+      <p class="sr-only" aria-live="polite" data-announce></p>
+    </div>
+
+    <figcaption class="live-caption">
+      <div class="touch-keys">
+        <div class="queue-actions" data-queue-actions hidden>
+          <button type="button" data-key="K">Move up</button>
+          <button type="button" data-key="J">Move down</button>
+          <button type="button" data-key="d">Remove</button>
         </div>
-      </section>
-      <section class="pane pane-queue" data-pane="queue" aria-label="Queue">
-        <p class="pane-title" data-title></p>
-        <div class="rows" data-queue></div>
-      </section>
-    </div>
-
-    <div class="help" data-help hidden>
-      <p class="pane-title"><span>Suzumushi Help</span></p>
-      <dl>
-        <dt>Navigation</dt>
-        <dd><span>Tab or Shift+Tab</span><span>focus Library, Player, or Queue</span></dd>
-        <dd><span>Up or Down, j or k</span><span>move the selection</span></dd>
-        <dd><span>Home or End, g or G</span><span>jump to the first or last item</span></dd>
-        <dt>Library and search</dt>
-        <dd><span>/</span><span>search track titles and folders</span></dd>
-        <dd><span>Enter</span><span>toggle folders; add tracks or playlists</span></dd>
-        <dd><span>Esc</span><span>close search</span></dd>
-        <dt>Queue</dt>
-        <dd><span>J or K</span><span>move the selected item down or up</span></dd>
-        <dd><span>d or Delete</span><span>remove item&nbsp;&nbsp;&nbsp; c clear Queue</span></dd>
-        <dt>Playback</dt>
-        <dd><span>Space</span><span>play or pause; Enter too, outside Library</span></dd>
-        <dd><span>s</span><span>stop&nbsp;&nbsp;&nbsp; p previous&nbsp;&nbsp;&nbsp; n next</span></dd>
-        <dd><span>Left or Right</span><span>seek back or forward five seconds</span></dd>
-        <dd><span>- or +</span><span>volume down or up&nbsp;&nbsp;&nbsp; m mute</span></dd>
-        <dd><span>x</span><span>shuffle&nbsp;&nbsp;&nbsp; r repeat</span></dd>
-        <dd><span>? or Esc</span><span>close help&nbsp;&nbsp;&nbsp; q quit</span></dd>
-      </dl>
-    </div>
-
-    <div class="closed" data-closed hidden>
-      <p><span class="prompt">$</span> suzu</p>
-      <p class="closed-note">Suzumushi saved your queue and position. Press Enter to open it again.</p>
-    </div>
-
-    <div class="status" data-statusbar>
-      <p class="line" data-status-keys></p>
-      <p class="line" data-status-playback></p>
-    </div>
-    <p class="sr-only" aria-live="polite" data-announce></p>
-  </div>
-
-  <figcaption class="live-caption">
-    <div class="keys" aria-label="Player keys">
-      {
-        keys.map((item) => (
-          <button type="button" class="key" data-key={item.key} aria-label={item.name} title={item.name}>
-            {item.label}
-          </button>
-        ))
-      }
-    </div>
-    <p id="live-hint" class="hint">
-      A browser replica of the real player. Click it and use your keyboard: <kbd>Space</kbd> resumes, <kbd>/</kbd> searches, <kbd>q</kbd> quits. <kbd>Esc</kbd> leaves the demo.
-    </p>
-  </figcaption>
-</figure>
+        <div class="playback" data-playback>
+          {touchKeys.map((item) => (
+            <button type="button" data-key={item.key} aria-label={item.name}>{item.label}</button>
+          ))}
+        </div>
+        <button type="button" data-exit hidden>Close</button>
+      </div>
+      <div class="keys" aria-label="Player keys">
+        {
+          keys.map((item) => (
+            <button type="button" class="key" data-key={item.key} aria-label={item.name} title={item.name}>
+              {item.label}
+            </button>
+          ))
+        }
+      </div>
+      <p id="live-hint" class="hint">
+        <span class="desktop-hint">Try Suzumushi’s terminal interface in your browser. Press <kbd>Space</kbd> to play or pause, <kbd>Tab</kbd> to switch panes, and <kbd>Esc</kbd> to leave.</span>
+        <span class="touch-hint" data-touch-hint></span>
+      </p>
+    </figcaption>
+  </figure>
+</section>
 
 <script>
   import { BANDS, MEADOW_MAX_ROWS, Meadow, css, drawRail, pastel, type PlayerStatus } from "../scripts/meadow";
 
-  type Track = { id: string; title: string; duration: number; rate: number };
+  type Track = { title: string; duration: number; spectrum?: Uint8Array };
   type Row =
     | { kind: "libraryRoot" }
     | { kind: "playlistsRoot" }
@@ -117,24 +164,19 @@ const keys = [
   type Status = "Stopped" | "Playing" | "Paused";
 
   const TRACKS: Record<string, Track> = {
-    ep1: { id: "ep1", title: "CASTELCHEAP | EPISODE 1", duration: 1394, rate: 44100 },
-    ep2: { id: "ep2", title: "CASTELCHEAP | EPISODE 2", duration: 1312, rate: 44100 },
-    ep3: { id: "ep3", title: "CASTELCHEAP | EPISODE 3", duration: 1447, rate: 44100 },
-    bang: { id: "bang", title: "Mani - Bang Bang", duration: 220, rate: 48000 },
+    "evening-bells": { title: "Evening Bells", duration: 36 },
+    "paper-wings": { title: "Paper Wings", duration: 32 },
+    "moonlit-pond": { title: "Moonlit Pond", duration: 40 },
+    "first-light": { title: "First Light", duration: 28 },
   };
 
   const TREE: Row[] = [
     { kind: "libraryRoot" },
-    { kind: "folder", id: "long", name: "Long Listening", depth: 1, parents: [] },
-    { kind: "folder", id: "tales", name: "Tales of Pi", depth: 2, parents: ["long"] },
-    { kind: "folder", id: "castle", name: "Castle Cheap", depth: 3, parents: ["long", "tales"] },
-    { kind: "track", track: "ep1", depth: 4, parents: ["long", "tales", "castle"] },
-    { kind: "track", track: "ep2", depth: 4, parents: ["long", "tales", "castle"] },
-    { kind: "track", track: "ep3", depth: 4, parents: ["long", "tales", "castle"] },
-    { kind: "folder", id: "music", name: "Music", depth: 1, parents: [] },
-    { kind: "track", track: "bang", depth: 2, parents: ["music"] },
+    { kind: "folder", id: "music", name: "Meadow Tapes", depth: 1, parents: [] },
+    ...Object.keys(TRACKS).map((track): Row => ({ kind: "track", track, depth: 2, parents: ["music"] })),
     { kind: "playlistsRoot" },
-    { kind: "playlist", name: "demo", tracks: ["ep2", "ep3"] },
+    { kind: "playlist", name: "Dusk", tracks: ["evening-bells", "moonlit-pond"] },
+    { kind: "playlist", name: "Dawn", tracks: ["first-light", "paper-wings"] },
   ];
 
   // Suzu's frames, copied from src/ui/mascot.rs. The bell is drawn in yellow.
@@ -252,8 +294,7 @@ const keys = [
     }
   }
 
-  // ratatui centers each line on its own width, so Suzu's pose shifts line by
-  // line. Returns the drawing and, per row, the columns her silhouette covers.
+  // Match draw_overlay in Suzu’s stage.rs. Each line is centered independently.
   function drawFrame(frame: ArtLine[], columns: number): { svg: string; spans: [number, number][] } {
     let body = "";
     let bell = "";
@@ -281,6 +322,18 @@ const keys = [
 
   if (root && term) {
     const terminal = term;
+    const audio = root.querySelector("audio")!;
+    const toggle = root.querySelector<HTMLButtonElement>("[data-toggle]")!;
+    const toggleLabel = toggle.querySelector("span")!;
+    const compactLayout = window.matchMedia("(max-width: 800px), (pointer: coarse) and (max-height: 500px)");
+    const switches = root.querySelectorAll<HTMLButtonElement>("[data-focus]");
+    const touchHint = root.querySelector<HTMLElement>("[data-touch-hint]")!;
+    const queueActions = root.querySelector<HTMLElement>("[data-queue-actions]")!;
+    const playback = root.querySelector<HTMLElement>("[data-playback]")!;
+    const exit = root.querySelector<HTMLButtonElement>("[data-exit]")!;
+    const shuffle = playback.querySelector<HTMLButtonElement>('[data-key="x"]')!;
+    const mute = playback.querySelector<HTMLButtonElement>('[data-key="m"]')!;
+    root.querySelector("figure")!.hidden = false;
     const $ = <T extends Element = HTMLElement>(selector: string) => term.querySelector<T>(selector)!;
     const panes = {
       library: $("[data-pane='library']"),
@@ -313,13 +366,13 @@ const keys = [
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
     const state = {
-      focus: "library" as Focus,
+      focus: (compactLayout.matches ? "player" : "library") as Focus,
       collapsed: new Set<string>(),
-      librarySelection: 8,
-      queue: ["bang"] as string[],
+      librarySelection: 2,
+      queue: ["evening-bells", "paper-wings", "moonlit-pond"],
       queueSelection: 0,
-      current: "bang" as string | null,
-      position: 86,
+      current: "evening-bells" as string | null,
+      position: 0,
       status: "Paused" as Status,
       volume: 50,
       muted: false,
@@ -330,7 +383,7 @@ const keys = [
       help: false,
       closed: false,
       search: null as null | { query: string; selection: number },
-      notice: "Session restored; Space resumes",
+      notice: "Ready: 4 tracks, 2 playlists",
       noticeTimer: 0,
     };
     const meadow = new Meadow();
@@ -353,6 +406,7 @@ const keys = [
           (row) =>
             row.kind === "track" &&
             (TRACKS[row.track].title.toLowerCase().includes(query) ||
+              `suzu/meadow tapes/${row.track}.mp3`.includes(query) ||
               row.parents.some((id) => FOLDER_NAMES.get(id)?.includes(query))),
         );
       }
@@ -394,7 +448,7 @@ const keys = [
         // Informational notices clear after three seconds.
         state.noticeTimer = window.setTimeout(() => {
           state.notice = "";
-          render();
+          renderStatus();
         }, 3000);
       }
     }
@@ -609,12 +663,16 @@ const keys = [
     }
 
     function leave() {
-      const focusable = root!.querySelector<HTMLElement>(".key");
+      const focusable = root!.querySelector<HTMLElement>(compactLayout.matches ? ".playback button" : ".key");
       focusable?.focus();
     }
 
     function handleKey(event: KeyboardEvent): boolean {
       const { key } = event;
+      if (event.ctrlKey && key === "c" && !window.getSelection()?.toString()) {
+        quit();
+        return true;
+      }
       if (event.ctrlKey || event.metaKey || event.altKey) return false;
 
       if (state.closed) {
@@ -785,7 +843,7 @@ const keys = [
       return true;
     }
 
-    function renderRows(container: HTMLElement, texts: string[], selected: number, focused: boolean, emptyText: string) {
+    function renderRows(container: HTMLElement, texts: string[], selected: number, focused: boolean, emptyText: string, rows?: Row[]) {
       if (!texts.length) {
         container.innerHTML = emptyText
           .split("\n")
@@ -796,7 +854,12 @@ const keys = [
       container.innerHTML = texts
         .map((text, index) => {
           const active = focused && index === selected;
-          return `<div class="row${active ? " is-selected" : ""}">${escapeHtml(text)}</div>`;
+          const classes = active ? "row is-selected" : "row";
+          const kind = rows?.[index].kind;
+          if (compactLayout.matches && kind !== "libraryRoot" && kind !== "playlistsRoot") {
+            return `<button type="button" class="${classes}" data-row="${index}">${escapeHtml(text)}</button>`;
+          }
+          return `<div class="${classes}">${escapeHtml(text)}</div>`;
         })
         .join("");
       keepSelectedVisible(container);
@@ -819,21 +882,27 @@ const keys = [
       return track ? Math.min(state.position / track.duration, 1) : null;
     }
 
-    // A few seconds of music, over and over: a kick on each beat, a melody
-    // wandering through the middle, and hi-hats up top, scaled by the volume.
-    function levels(seconds: number): number[] {
-      const loud = state.muted ? 0 : state.volume / 100;
-      return Array.from({ length: BANDS }, (_, band) => {
-        const b = band / (BANDS - 1);
-        const beat = (seconds * 2) % 1;
-        const kick = Math.max(0, 1 - beat * 3) * Math.max(0, 1 - b * 2.5);
-        const center = 0.45 + 0.2 * Math.sin(seconds * 0.7);
-        const melody = Math.exp(-((b - center) ** 2) * 60) * (0.6 + 0.4 * Math.abs(Math.sin(seconds * 5)));
-        const hats = b > 0.7 ? 0.35 * (1 - ((seconds * 4) % 1)) ** 3 : 0;
-        const bed = 0.35 + 0.15 * Math.sin(band * 1.7 + seconds * 3);
-        const level = (bed * (1 - b * 0.4) + kick * 0.7 + melody * 0.5 + hats) * (0.35 + 0.75 * loud);
-        return Math.min(Math.max(level, 0), 1);
-      });
+    // Each sample ships with the output of Suzu's SpectrumAnalyzer: 32 bytes
+    // per 1,024 mono frames at 44.1 kHz. Index by playback time so seeks,
+    // pauses and background tabs keep the visualizer in sync.
+    async function loadSpectrum(id: string) {
+      const track = TRACKS[id];
+      if (track.spectrum) return;
+      try {
+        const response = await fetch(`/audio/${id}.bin`);
+        if (response.ok) track.spectrum = new Uint8Array(await response.arrayBuffer());
+      } catch {
+        // Audio and the rest of the TUI still work without the spectrum.
+      }
+    }
+
+    const bands = new Array<number>(BANDS).fill(0);
+    function levels(): number[] {
+      const spectrum = state.current && TRACKS[state.current].spectrum;
+      if (!spectrum || state.muted || !state.volume || state.status !== "Playing") return bands.fill(0);
+      const offset = Math.floor(audio.currentTime * 44100 / 1024) * BANDS;
+      for (let i = 0; i < BANDS; i++) bands[i] = (spectrum[offset + i] ?? 0) / 255;
+      return bands;
     }
 
     // The stage's clock. With reduced motion it only jumps ahead when the
@@ -843,37 +912,64 @@ const keys = [
     let lastSuzuKey = "";
     let lastSuzuSpans: [number, number][] = [];
 
-    function drawScene() {
-      if (state.help || state.closed) return;
+    function playerShown() {
+      return !state.help && !state.closed && (!compactLayout.matches || state.focus === "player");
+    }
+
+    function sizeCanvas(canvas: HTMLCanvasElement, width: number, height: number, dpr: number) {
+      const w = Math.round(width * dpr);
+      const h = Math.round(height * dpr);
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+        Object.assign(canvas.style, { width: `${width}px`, height: `${height}px` });
+      }
+      const ctx = canvas.getContext("2d");
+      ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return ctx;
+    }
+
+    // Only measure the terminal on layout or content changes. The animation
+    // loop can then paint both canvases without forcing layout on each frame.
+    function measureScene() {
+      if (!playerShown()) return;
       const size = parseFloat(getComputedStyle(terminal).fontSize);
       const cell = { width: size * 0.6, height: size * 1.5 };
-      const dpr = window.devicePixelRatio || 1;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const columns = Math.floor(els.stage.clientWidth / cell.width);
       const rows = Math.floor(els.stage.clientHeight / cell.height);
-      if (columns < 8 || rows < 9) {
-        // Too small for Suzu and a meadow: keep just the title in view.
-        Object.assign(els.grid.style, { width: `${els.stage.clientWidth}px`, height: `${els.stage.clientHeight}px` });
-        els.now.style.top = "0";
-        return;
-      }
-      if (reducedMotion.matches && sceneStatus !== state.status) sceneSeconds += 3;
-      sceneStatus = state.status;
-
+      const paneColumns = Math.floor(panes.player.clientWidth / cell.width) - 2;
+      const times = `${els.elapsed.textContent} / ${els.total.textContent}`;
+      const cells = Math.min(Math.max(paneColumns - times.length - 4, 4), 30);
       const width = columns * cell.width;
       const height = rows * cell.height;
+      const compact = columns < 8 || rows < 9;
+      els.suzu.style.display = compact ? "none" : "";
+      els.meadow.style.display = compact ? "none" : "";
       Object.assign(els.grid.style, { width: `${width}px`, height: `${height}px` });
-      if (els.meadow.width !== Math.round(width * dpr) || els.meadow.height !== Math.round(height * dpr)) {
-        els.meadow.width = Math.round(width * dpr);
-        els.meadow.height = Math.round(height * dpr);
-        Object.assign(els.meadow.style, { width: `${width}px`, height: `${height}px` });
-      }
 
-      // The title floats in the sky just above the meadow, as in the player.
-      const title = els.now.textContent ?? "";
       const titleRows = 1;
-      const meadowRows = Math.min(rows - titleRows, MEADOW_MAX_ROWS);
-      const titleRow = rows - meadowRows - titleRows;
+      const titleRow = Math.max(0, rows - titleRows - MEADOW_MAX_ROWS);
       els.now.style.top = `${titleRow * cell.height}px`;
+      if (compact) return;
+      const ctx = sizeCanvas(els.meadow, width, height, dpr);
+      const railContext = sizeCanvas(els.rail, cells * cell.width, cell.height, dpr);
+      if (!ctx || !railContext) return;
+      return { cell, columns, rows, width, titleRows, titleRow, cells, ctx, railContext };
+    }
+
+    let scene: ReturnType<typeof measureScene>;
+    function layoutScene() {
+      scene = measureScene();
+      drawScene();
+    }
+
+    function drawScene() {
+      if (!scene) return;
+      const { cell, columns, rows, width, titleRows, titleRow, cells, ctx, railContext } = scene;
+      if (reducedMotion.matches && sceneStatus !== state.status) sceneSeconds += 3;
+      sceneStatus = state.status;
+      const title = els.now.textContent ?? "";
       const titleLength = Math.min([...title].length, columns);
       const titleStart = Math.floor(columns / 2) - Math.floor(titleLength / 2);
 
@@ -891,9 +987,6 @@ const keys = [
       }
       const suzuTop = rows - 8;
 
-      const ctx = els.meadow.getContext("2d");
-      if (!ctx) return;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       meadow.draw(
         ctx,
         {
@@ -901,7 +994,7 @@ const keys = [
           rows,
           titleRows,
           status: state.status,
-          levels: levels(sceneSeconds),
+          levels: levels(),
           progress: playProgress(),
           // Suzu and the title keep a clear silhouette in front of the meadow.
           mask: (column, row) => {
@@ -914,23 +1007,39 @@ const keys = [
         sceneSeconds,
       );
 
-      // The rail follows the player's rule: it fits beside the time, 4 to 30 cells.
-      const paneColumns = Math.floor(panes.player.clientWidth / cell.width) - 2;
-      const times = `${els.elapsed.textContent} / ${els.total.textContent}`;
-      const cells = Math.min(Math.max(paneColumns - times.length - 4, 4), 30);
-      const railWidth = cells * cell.width;
-      if (els.rail.width !== Math.round(railWidth * dpr) || els.rail.height !== Math.round(cell.height * dpr)) {
-        els.rail.width = Math.round(railWidth * dpr);
-        els.rail.height = Math.round(cell.height * dpr);
-        Object.assign(els.rail.style, { width: `${railWidth}px`, height: `${cell.height}px` });
-      }
-      const railContext = els.rail.getContext("2d");
-      if (!railContext) return;
-      railContext.setTransform(dpr, 0, 0, dpr, 0, 0);
       drawRail(railContext, cells, playProgress(), state.status, sceneSeconds, cell);
     }
 
+    function renderTouchControls() {
+      const overlay = state.help || state.closed || !!state.search;
+      for (const button of switches) {
+        button.setAttribute("aria-pressed", String(!overlay && button.dataset.focus === state.focus));
+      }
+      playback.hidden = overlay;
+      queueActions.hidden = overlay || state.focus !== "queue" || !state.queue.length;
+      exit.hidden = !overlay;
+      exit.textContent = state.closed ? "Reopen player" : "Close";
+      shuffle.setAttribute("aria-pressed", String(state.shuffle));
+      mute.setAttribute("aria-pressed", String(state.muted));
+      const hints = {
+        player: "Tap Library to add music or Queue to reorder tracks.",
+        library: "Tap a folder to open it or a track to add it to the queue.",
+        queue: "Tap a track to select it, then move or remove it.",
+      };
+      touchHint.textContent = overlay ? "" : hints[state.focus];
+    }
+
+    function renderTime() {
+      els.elapsed.textContent = time(state.position);
+      const progress = playProgress();
+      els.elapsed.style.color = progress === null ? "" : css(pastel(progress));
+    }
+
     function render() {
+      if (compactLayout.matches) renderTouchControls();
+      const playing = state.status === "Playing";
+      toggle.classList.toggle("playing", playing);
+      toggleLabel.textContent = (playing ? "Pause" : "Play") + (compactLayout.matches ? "" : " demo");
       els.screen.hidden = state.help || state.closed;
       els.statusbar.hidden = state.help || state.closed;
       els.help.hidden = !state.help;
@@ -949,33 +1058,37 @@ const keys = [
         rows.map(rowText),
         librarySelection(),
         state.focus === "library",
-        state.search ? "No matches\nTry a track title or folder." : "",
+        state.search ? "No matches\nTry artist, title, filename, or path." : "",
+        rows,
       );
       renderRows(
         els.queue,
         state.queue.map((id, index) => `${index + 1}. ${TRACKS[id].title}`),
         state.queueSelection,
         state.focus === "queue",
-        "Queue is empty\nSelect a track and press Enter.",
+        compactLayout.matches ? "Queue is empty\nTap a track in Library." : "Queue is empty\nSelect a track and press Enter.",
       );
 
       const track = state.current ? TRACKS[state.current] : null;
       els.now.textContent = track ? track.title : "Nothing playing";
-      els.elapsed.textContent = time(state.position);
+      renderTime();
       els.total.textContent = track ? time(track.duration) : "--:--";
-      const progress = playProgress();
-      els.elapsed.style.color = progress === null ? "" : css(pastel(progress));
       els.state.textContent = `State: ${state.status}`;
       els.state.dataset.status = state.status;
       els.volume.textContent = state.muted ? `   Muted (${state.volume}%)` : `   Volume ${state.volume}%`;
       els.modes.textContent = `Shuffle ${state.shuffle ? "on" : "off"}  Repeat ${state.repeat}`;
-      els.format.textContent = track ? `${track.rate} Hz  2 ch` : "";
-      drawScene();
+      els.format.textContent = track ? "44100 Hz  1 ch" : "";
+      renderStatus();
+      layoutScene();
+    }
 
+    function renderStatus() {
       const notice = state.notice ? `<span class="notice">${escapeHtml(state.notice)}</span>` : "";
-      if (state.search) {
+      if (compactLayout.matches && !state.search) {
+        els.statusKeys.textContent = state.notice;
+      } else if (state.search) {
         els.statusKeys.innerHTML = ` Search: ${escapeHtml(state.search.query)}<span class="cursor"></span>`;
-        els.statusPlayback.innerHTML = ` Enter add · Esc close  ${notice}`;
+        els.statusPlayback.innerHTML = ` Enter add · Esc close · Ctrl+c quit  ${notice}`;
       } else {
         const keys = {
           library: " Tab focus · / search · ↑/↓ move · Enter open/add  ",
@@ -991,32 +1104,110 @@ const keys = [
       }
     }
 
+    // timeupdate arrives a few times a second. Read the exact position before
+    // handling a key so changing the volume or focus never rewinds the track.
+    function readPosition() {
+      if (!audio.paused) state.position = audio.currentTime;
+    }
+
+    // Start audio inside the user gesture, including on touch devices.
+    function applyCommand() {
+      const src = state.current ? `/audio/${state.current}.mp3` : "";
+      if (src && audio.getAttribute("src") !== src) audio.src = src;
+      audio.volume = state.volume / 100;
+      audio.muted = state.muted;
+      if (state.status !== "Playing") audio.pause();
+      if (src && Math.abs(state.position - audio.currentTime) > 0.02) audio.currentTime = state.position;
+      if (state.status === "Playing" && audio.paused) {
+        if (state.current) void loadSpectrum(state.current);
+        audio.play().catch((error) => {
+          if (error.name === "AbortError") return;
+          state.status = "Paused";
+          notify("Could not play this sample");
+          render();
+        });
+      }
+      render();
+      syncAnimation();
+    }
+
     term.addEventListener("keydown", (event) => {
+      if (event.target !== terminal) return;
+      readPosition();
       if (handleKey(event)) {
         event.preventDefault();
+        applyCommand();
+      }
+    });
+
+    // Touch interactions use the same selection and queue operations as the TUI.
+    for (const button of switches) {
+      button.addEventListener("click", () => {
+        if (state.closed) reopen();
+        state.help = false;
+        state.search = null;
+        state.focus = button.dataset.focus as Focus;
         render();
         syncAnimation();
+      });
+    }
+
+    terminal.addEventListener("click", (event) => {
+      const row = (event.target as Element).closest<HTMLButtonElement>("[data-row]");
+      if (!row) return;
+      readPosition();
+      const index = Number(row.dataset.row);
+      if (state.focus === "library") {
+        setLibrarySelection(index);
+        activateLibrary();
+        state.search = null;
+      } else {
+        state.queueSelection = index;
       }
+      applyCommand();
+    });
+
+    exit.addEventListener("click", () => {
+      readPosition();
+      handleKey(new KeyboardEvent("keydown", { key: state.closed ? "Enter" : "Escape" }));
+      applyCommand();
     });
 
     root.querySelectorAll<HTMLButtonElement>("[data-key]").forEach((button) => {
       button.addEventListener("click", () => {
+        readPosition();
         handleKey(new KeyboardEvent("keydown", { key: button.dataset.key }));
-        render();
-        syncAnimation();
+        applyCommand();
       });
     });
 
-    // The audio clock always runs; the scene draws only while it is on screen,
-    // about 30 times a second while it moves and 10 once it is still.
+    function runDemo(startOnly = false) {
+      readPosition();
+      if (state.closed) reopen();
+      state.help = false;
+      state.search = null;
+      if (compactLayout.matches && (startOnly || state.status !== "Playing")) state.focus = "player";
+      if (!startOnly || state.status !== "Playing") playPause();
+      applyCommand();
+      terminal.focus({ preventScroll: true });
+    }
+
+    toggle.addEventListener("click", () => runDemo());
+    document.querySelector("[data-play-demo]")?.addEventListener("click", (event) => {
+      event.preventDefault();
+      runDemo(true);
+      root.scrollIntoView({ block: "start" });
+    });
+
+    // Keep Suzu's 200 ms dance steps independent of the meadow frame rate.
     let visible = false;
     let rafId = 0;
     let lastFrame = 0;
 
     const frameLoop = (now: number) => {
       rafId = 0;
-      if (!visible || document.hidden || reducedMotion.matches || state.closed || state.help) return;
-      const interval = meadow.moving(state.status) ? 33 : 100;
+      if (!visible || document.hidden || reducedMotion.matches || !scene) return;
+      const interval = state.status === "Playing" ? 16 : meadow.moving(state.status) ? 33 : 100;
       if (now - lastFrame >= interval) {
         sceneSeconds += Math.min((now - lastFrame) / 1000, 0.1);
         lastFrame = now;
@@ -1026,7 +1217,7 @@ const keys = [
     };
 
     function syncAnimation() {
-      const shouldRun = visible && !document.hidden && !reducedMotion.matches && !state.closed && !state.help;
+      const shouldRun = visible && !document.hidden && !reducedMotion.matches && scene;
       if (shouldRun && !rafId) {
         lastFrame = performance.now();
         rafId = window.requestAnimationFrame(frameLoop);
@@ -1042,21 +1233,19 @@ const keys = [
       syncAnimation();
     }).observe(term);
 
-    let clock = performance.now();
-    let shownSecond = -1;
-    window.setInterval(() => {
-      const now = performance.now();
-      const elapsed = (now - clock) / 1000;
-      clock = now;
-      if (state.status !== "Playing" || state.closed) return;
-      state.position += elapsed;
-      const track = state.current ? TRACKS[state.current] : null;
-      if (track && state.position >= track.duration) finishTrack();
-      if (visible && Math.floor(state.position) !== shownSecond) {
-        shownSecond = Math.floor(state.position);
-        render();
+    audio.addEventListener("timeupdate", () => {
+      if (state.status !== "Playing") return;
+      const lastSecond = Math.floor(state.position);
+      state.position = audio.currentTime;
+      if (visible && scene && lastSecond !== Math.floor(state.position)) {
+        renderTime();
+        if (reducedMotion.matches) drawScene();
       }
-    }, 100);
+    });
+    audio.addEventListener("ended", () => {
+      finishTrack();
+      applyCommand();
+    });
 
     document.addEventListener("visibilitychange", () => {
       if (visible && !document.hidden) render();
@@ -1066,35 +1255,64 @@ const keys = [
       render();
       syncAnimation();
     });
-    window.addEventListener("resize", render, { passive: true });
+    compactLayout.addEventListener("change", () => {
+      if (compactLayout.matches && !state.search) state.focus = "player";
+      render();
+      syncAnimation();
+    });
+    new ResizeObserver(() => {
+      layoutScene();
+      syncAnimation();
+    }).observe(els.stage);
     render();
     syncAnimation();
   }
 </script>
 
 <style>
+  .intro, .intro h2, .demo-toggle {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .intro {
+    justify-content: space-between;
+    border-top: 1px solid var(--line);
+    padding-block: 1.15rem;
+  }
+
+  .demo-toggle {
+    min-height: 2.75rem;
+    color: var(--ink);
+    font-weight: 550;
+    cursor: pointer;
+  }
+
+  .demo-toggle:hover { color: var(--brass); }
+  .playing .play, .demo-toggle:not(.playing) .pause { display: none; }
+
   .live {
-    margin: 0;
+    --sage: #376146;
+    --cyan: #275b54;
   }
 
   .term {
     position: relative;
     display: flex;
     flex-direction: column;
-    height: 42rem;
-    border: 1px solid var(--line);
-    padding: 1rem 0.75rem 0.5rem;
-    color: #dcdad0;
+    height: clamp(36em, 100svh - 14rem, 48em);
+    letter-spacing: normal;
+    border: 1px solid transparent;
+    padding: 0.75em 0 0;
+    color: var(--ink);
     font: 400 var(--size-sm) / 1.5 var(--font-mono);
     cursor: default;
-    transition: border-color 150ms ease;
   }
 
-  /* Like the player, the demo paints no background: the page's night shows through. */
-  .term:focus-visible,
-  .term:focus-within {
-    outline: none;
-    border-color: var(--brass);
+  .term:focus-visible {
+    outline: 1px solid var(--brass);
+    outline-offset: 6px;
   }
 
   .screen {
@@ -1102,7 +1320,7 @@ const keys = [
     flex: 1;
     min-height: 0;
     grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr);
-    gap: 0.6ch;
+    gap: 0.8ch;
   }
 
   .screen[hidden],
@@ -1116,13 +1334,13 @@ const keys = [
     min-width: 0;
     min-height: 0;
     flex-direction: column;
-    border: 1px solid #5d6563;
+    border: 1px solid #97978e;
     padding: 0.55rem 0.5ch 0.25rem;
   }
 
   .pane.is-focused {
-    border-color: #dcdad0;
-    box-shadow: inset 0 0 0 1px #dcdad0;
+    border-color: var(--ink);
+    box-shadow: inset 0 0 0 1px var(--ink);
   }
 
   .pane-title {
@@ -1130,7 +1348,7 @@ const keys = [
     top: -0.75em;
     left: 0.9ch;
     margin: 0;
-    background: var(--night);
+    background: var(--paper);
     padding-inline: 1ch;
     white-space: pre;
   }
@@ -1154,8 +1372,8 @@ const keys = [
   }
 
   .rows :global(.row.is-selected) {
-    background: var(--cyan);
-    color: var(--night);
+    background: var(--ink);
+    color: var(--paper);
     font-weight: 600;
   }
 
@@ -1174,6 +1392,7 @@ const keys = [
 
   /* The stage fills the Player above the details: night sky, title, meadow. */
   .stage {
+    contain: layout paint;
     position: relative;
     flex: 1;
     width: 100%;
@@ -1206,12 +1425,13 @@ const keys = [
   }
 
   .rail {
+    height: 1.5em;
     display: inline-block;
     vertical-align: top;
   }
 
   .dim {
-    color: #5d6563;
+    color: #97978e;
   }
 
   .suzu :global(.body) {
@@ -1252,7 +1472,7 @@ const keys = [
   }
 
   .status :global(.notice) {
-    color: #dcdad0;
+    color: var(--ink);
   }
 
   .status :global(.cursor) {
@@ -1261,20 +1481,21 @@ const keys = [
     height: 1.2em;
     margin-left: 1px;
     vertical-align: text-bottom;
-    background: #dcdad0;
+    background: var(--ink);
   }
 
   .help {
     flex: 1;
     position: relative;
     overflow: auto;
-    border: 1px solid #dcdad0;
+    border: 1px solid var(--ink);
     padding: 0.75rem 1ch 0.5rem;
   }
 
   .help .pane-title {
-    left: 50%;
-    transform: translateX(-50%);
+    position: static;
+    text-align: center;
+    margin-bottom: 0.75em;
     font-weight: 600;
   }
 
@@ -1332,6 +1553,7 @@ const keys = [
   }
 
   .key {
+    border-radius: 0.375rem;
     min-width: 2.75rem;
     min-height: 2.75rem;
     border: 1px solid var(--line);
@@ -1366,13 +1588,79 @@ const keys = [
     white-space: nowrap;
   }
 
-  /* Narrow screens show one panel at a time, like switching focus with Tab. */
-  @media (max-width: 767px) {
+  .pane-switch, .touch-keys, .touch-hint { display: none; }
+
+  /* Keep the same panes available without requiring a physical keyboard. */
+  @media (max-width: 800px), (pointer: coarse) and (max-height: 500px) {
+    .live { scroll-margin-top: 0.75rem; }
+    .intro { padding-block: 0.65rem; }
+    .pane-switch, .touch-keys {
+      display: grid;
+      color: var(--ink);
+      font: 400 var(--size-sm) / 1.4 var(--font-mono);
+      letter-spacing: normal;
+    }
+    .pane-switch { grid-template-columns: repeat(3, 1fr); }
+    .pane-switch button, .touch-keys button {
+      min-height: 2.875rem;
+      min-width: 2.75rem;
+      cursor: pointer;
+    }
+    .pane-switch button {
+      border-bottom: 1px solid var(--line);
+      color: var(--soft);
+    }
+    .pane-switch button[aria-pressed="true"] {
+      font-weight: 600;
+      color: var(--ink);
+      border-bottom: 2px solid currentColor;
+    }
+    .pane-switch button[aria-pressed="true"]::before { content: "> "; color: var(--brass); }
+    .touch-keys { width: 100%; gap: 0.5rem; }
+    .touch-keys div:not([hidden]) { display: grid; gap: 0.4rem; }
+    .playback { grid-template-columns: 1fr 1fr 1.4fr 1fr 2.75rem; }
+    .queue-actions { grid-template-columns: repeat(3, 1fr); }
+    .touch-keys button {
+      border-radius: 0.4rem;
+      border: 1px solid #c9c8c0;
+    }
+    .touch-keys button[aria-pressed="true"], .touch-keys button:active {
+      color: var(--brass);
+      border-color: currentColor;
+      font-weight: 600;
+    }
+    .keys, .desktop-hint, .pane [data-title] { display: none; }
+    .touch-hint { display: block; }
+    .live-caption { gap: 0.75rem; margin-top: 0.5rem; }
     .term {
-      height: 34rem;
-      padding-inline: 0.5rem;
+      --controls-space: 0rem;
+      padding: 0;
+      border: none;
+      height: calc(clamp(25em, 100svh - 17rem, 34em) - var(--controls-space));
+    }
+    /* Make room for the second row of controls without moving playback. */
+    figure:has([data-queue-actions]:not([hidden])) .term { --controls-space: 3.375rem; }
+    .pane.is-focused {
+      border-width: 0 1px 1px;
+      border-color: #b8b8b0;
+      box-shadow: none;
+      padding: 0.6rem 0.5ch;
+    }
+    .rows { overflow-y: auto; }
+    .rows :global(button.row) {
+      display: block;
+      width: 100%;
+      min-height: 2.75rem;
+      padding-inline: 0.75ch;
+      text-align: left;
+      cursor: pointer;
     }
 
+    .rows :global(button.row.is-selected) {
+      color: var(--ink);
+      background: transparent;
+      box-shadow: inset 2px 0 var(--brass);
+    }
     .screen {
       grid-template-columns: minmax(0, 1fr);
     }
@@ -1381,12 +1669,10 @@ const keys = [
       display: none;
     }
 
+    .status { min-height: 2em; color: var(--soft); }
+    .status .line { text-align: center; }
     .status [data-status-playback] {
       display: none;
-    }
-
-    .status :global(.notice) {
-      display: block;
     }
 
     .help dd {
@@ -1400,8 +1686,33 @@ const keys = [
     }
   }
 
+  @media (min-width: 568px) and (max-height: 500px) and (pointer: coarse) {
+    .live { scroll-margin-top: 0.5rem; }
+    figure:not([hidden]) {
+      display: grid;
+      grid-template-columns: minmax(17rem, 0.9fr) minmax(0, 1.1fr);
+      grid-template-rows: auto auto 1fr;
+      column-gap: 1rem;
+    }
+    .intro { padding-block: 0.25rem; }
+    .term {
+      grid-column: 2;
+      grid-row: 1 / 4;
+      height: clamp(19.5rem, 100svh - 1rem, 27rem);
+    }
+    .pane.is-focused { border-width: 1px; padding-block: 0.25rem; }
+    .player-body .line[aria-hidden] { display: none; }
+    .live-caption { align-content: start; }
+    .playback { order: -1; }
+    .status { min-height: 1.5em; }
+    .touch-keys div:not([hidden]) { gap: 0.25rem; }
+  }
+
+  @media (max-width: 369px) {
+    .intro h2 svg { display: none; }
+    .touch-keys div:not([hidden]) { gap: 0.25rem; }
+  }
   @media (prefers-reduced-motion: reduce) {
-    .term,
     .key {
       transition: none;
     }

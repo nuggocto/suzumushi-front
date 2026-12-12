@@ -1,4 +1,4 @@
-// The Player's night meadow, ported from the terminal player's src/ui/stage.rs,
+// The Player's meadow, ported from the terminal player's src/ui/stage.rs,
 // src/ui/rail.rs, and src/ui/palette.rs. Each frequency band is a grass stalk
 // tipped with light; paused lights drift as fireflies; stars and a moon fill
 // the sky. Shapes render into a dot field, then into braille-style cells drawn
@@ -9,21 +9,19 @@ export type PlayerStatus = "Stopped" | "Playing" | "Paused";
 
 export const BANDS = 32;
 
-// Bass to treble, and start to end of a track: peach, rose, lilac, powder blue, mint.
+// The player's light-terminal palette from src/ui/palette.rs.
 const PASTEL: ReadonlyArray<readonly [number, Rgb]> = [
-  [0, [0xff, 0xbf, 0xa3]],
-  [0.25, [0xf5, 0xa9, 0xc6]],
-  [0.5, [0xcd, 0xb4, 0xf6]],
-  [0.75, [0xa9, 0xcc, 0xf4]],
-  [1, [0xa6, 0xe9, 0xd2]],
+  [0, [0xb8, 0x4a, 0x26]],
+  [0.25, [0xc0, 0x30, 0x6e]],
+  [0.5, [0x7b, 0x4f, 0xd0]],
+  [0.75, [0x2f, 0x6f, 0xc0]],
+  [1, [0x12, 0x80, 0x6a]],
 ];
-const FIREFLY: Rgb = [0xff, 0xf1, 0xa8];
-const MOON: Rgb = [0xff, 0xf3, 0xd6];
-const STAR: Rgb = [0xd9, 0xd6, 0xf2];
-// The unplayed dew on the progress rail, drawn dim.
-const TRACK: Rgb = [0xb8, 0xbe, 0xc6];
-const HOT_CORE: Rgb = [255, 255, 240];
-const WHITE: Rgb = [255, 255, 245];
+const FIREFLY: Rgb = [0x7a, 0x40, 0x00];
+const MOON: Rgb = [0xa8, 0x74, 0x1a];
+const STAR: Rgb = [0x6e, 0x70, 0x90];
+const TRACK: Rgb = [0x3a, 0x40, 0x46];
+const WHITE: Rgb = [255, 255, 255];
 
 const MAX_STEP = 0.1;
 const STEM_RISE_RATE = 30;
@@ -65,14 +63,9 @@ export function mix(from: Rgb, to: Rgb, amount: number): Rgb {
   return [0, 1, 2].map((c) => Math.round(from[c] + (to[c] - from[c]) * a)) as unknown as Rgb;
 }
 
-/** Dims a color with its light, and whitens the hottest cores. */
+/** On a light terminal a dimmer light fades into the paper. */
 export function shade(color: Rgb, light: number): Rgb {
-  const brightness = 0.18 + 0.82 * clamp(light, 0, 1);
-  const heat = clamp((light - 0.9) * 3, 0, 0.4);
-  return [0, 1, 2].map((c) => {
-    const base = color[c] * brightness;
-    return Math.round(clamp(base + (HOT_CORE[c] - base) * heat, 0, 255));
-  }) as unknown as Rgb;
+  return mix(WHITE, color, 0.18 + 0.82 * light);
 }
 
 export const css = (rgb: Rgb) => `rgb(${rgb[0]} ${rgb[1]} ${rgb[2]})`;
@@ -573,7 +566,7 @@ export function railCells(
     const [color, glow]: [Rgb, number] =
       status === "Paused"
         ? [FIREFLY, 0.7 + 0.3 * blink * blink * blink]
-        : [mix(pastel(head / width), WHITE, 0.35), 0.85 + 0.15 * wave(0.6)];
+        : [pastel(head / width), 0.85 + 0.15 * wave(0.6)];
     let nearest = 0;
     for (let x = 0; x < width; x += 1) {
       if (Math.abs(x + 0.5 - head) < Math.abs(nearest + 0.5 - head)) nearest = x;

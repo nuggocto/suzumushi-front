@@ -1,0 +1,161 @@
+---
+import { Image } from "astro:assets";
+import suzu from "../assets/suzu.png";
+import Kanji from "./Kanji.astro";
+---
+
+<figure class="portrait">
+  <svg class="grass" viewBox="0 0 700 560" aria-hidden="true">
+    <defs>
+      <!-- Each seed head is a little brush of tapered pen strokes. -->
+      <g id="ear">
+        <path d="M0 0Q-5-51 9-101Q-2-52 2 0"/>
+        {Array.from({ length: 19 }, (_, i) => {
+          const y = -4 * i;
+          const x = (i / 5 - 1) ** 2 - 1;
+          const h = 24 - i * 0.45 + 3 * Math.sin(i * 5);
+          const w = 12 - i * 0.38 + 2 * Math.cos(i * 7);
+          return <path transform={`translate(${x} ${y})`} d={`M0 0Q${-w} -8 ${-w*0.9} ${-h}Q${-w*0.72} -12 1 -4 M1 -2Q${w*0.62} -12 ${w*1.25} ${-h}Q${w*0.78} -10 1 1`}/>;
+        })}
+      </g>
+      <g id="tuft">
+        <path d="M0 0Q-10-47-51-74Q-12-53 4 0M3 0Q7-71-17-103Q6-67 0 0M4 0Q15-44 66-65Q15-49 0 0M-6 0Q-19-27-67-28Q-23-31 0 0M3 0Q21-27 53-20Q26-29 1-3M5 0Q9-26 20-45L2-1M-4 0Q-29-44-44-44Q-29-41-10 0"/>
+      </g>
+      <path id="glint" d="M0-12Q1-1 8 0Q1 1 0 12Q-1 1-8 0Q-1-1 0-12"/>
+    </defs>
+
+    <g fill="#c6a05a">
+      <path d="M505 493Q555 277 648 212Q553 286 508 493M482 490Q525 312 511 253Q530 329 485 492M174 481Q125 406 92 390Q126 403 179 482"/>
+      <use href="#ear" transform="translate(641 218) rotate(45) scale(.8)"/>
+      <use href="#ear" transform="translate(512 262) rotate(-13) scale(.67)"/>
+      <use href="#ear" transform="translate(99 395) rotate(-58) scale(.6)"/>
+      <use href="#tuft" transform="translate(448 489) scale(.95 .85)"/>
+      <use href="#tuft" transform="translate(577 490) scale(.65 .85)"/>
+      <use href="#tuft" transform="translate(138 487) scale(.55 .36)"/>
+    </g>
+    <g fill="#898879">
+      <path d="M467 479Q510 311 619 271Q516 313 478 486M532 490Q589 379 681 365Q584 384 526 490M562 486Q600 353 641 324Q609 355 562 493M197 482Q164 400 126 365Q170 400 202 480M198 480Q153 407 66 431Q154 413 187 482"/>
+      <use href="#tuft" transform="translate(198 481) scale(.83 .68)"/>
+      <use href="#tuft" transform="translate(507 486) scale(1.45 1.15)"/>
+      <use href="#tuft" transform="translate(368 480) scale(.9 .48)"/>
+    </g>
+    <g fill="#2f3028">
+      <path d="M501 493Q520 300 560 220Q531 306 509 493M512 489C527 379 619 273 689 259C592 288 531 408 519 490M533 487C560 361 588 353 619 336Q558 359 530 489M459 484Q499 419 475 309Q496 384 449 484M537 488Q623 396 680 410Q605 402 543 488M566 486Q580 401 651 377Q578 411 573 486"/>
+      <path d="M185 480Q141 421 44 414Q120 415 179 483M180 480Q170 394 132 333Q176 392 185 480M154 481Q139 448 67 449Q133 445 163 481M211 479Q208 418 162 382Q211 416 216 484"/>
+      <path d="M474 489Q511 384 585 321Q508 397 480 488M212 486Q185 376 151 360Q190 384 216 482"/>
+      <use href="#ear" transform="translate(557 228) rotate(17) scale(.92)"/>
+      <use href="#ear" transform="translate(581 325) rotate(45) scale(.75)"/>
+      <use href="#ear" transform="translate(155 363) rotate(-43) scale(.75)"/>
+      <use href="#tuft" transform="translate(525 490) scale(1.2 1.25)"/>
+      <use href="#tuft" transform="translate(161 482) scale(.78 .45)"/>
+      <use href="#tuft" transform="translate(316 479) scale(.58 .24)"/>
+      <use href="#tuft" transform="translate(433 484) scale(.58 .34)"/>
+    </g>
+
+    <g fill="#37372d">
+      <path d="M45 485Q300 453 663 493Q393 475 45 485M136 495Q337 476 551 500Q328 486 136 495M83 505Q246 492 308 498Q186 497 83 505M272 515Q372 501 483 513Q371 507 272 515M494 504Q562 497 630 503Z"/>
+    </g>
+  </svg>
+
+  <svg class="sparks" viewBox="0 0 700 560" fill="#bd9141" aria-hidden="true">
+      <use href="#glint" transform="translate(115 206) scale(1.12)"/>
+      <use href="#glint" transform="translate(150 228) scale(.5)"/>
+      <use href="#glint" transform="translate(479 132) scale(.77)"/>
+      <use href="#glint" transform="translate(603 366) scale(.75)"/>
+      <use href="#glint" transform="translate(192 335) scale(.55)"/>
+      {[[80,274,2],[165,188,2],[145,118,2],[463,188,2.4],[515,166,1.5],[179,242,1.6],[222,302,2],[115,329,1.5],[62,377,2],[644,304,2],[487,101,1.4],[546,281,2.3],[258,373,1.5],[93,192,1.4],[609,198,2],[644,240,1.4],[234,170,1.4]].map(([cx, cy, r]) => <circle {cx} {cy} {r}/>)}
+  </svg>
+
+  <Image
+    src={suzu}
+    alt="Suzu, a charcoal paper cricket holding a brass bell among the meadow grasses"
+    widths={[360, 540, 800, 1080]}
+    sizes="(max-width: 440px) 60vw, (max-width: 760px) 255px, (max-width: 1300px) 37vw, 480px"
+    loading="eager"
+    fetchpriority="high"
+    class="cricket"
+  />
+
+  <svg class="foreground" viewBox="0 0 700 560" fill="#22231d" aria-hidden="true">
+    <use href="#tuft" transform="translate(464 490) scale(1.4 .77)"/>
+    <use href="#tuft" transform="translate(587 488) scale(.95 .42)"/>
+    <use href="#tuft" transform="translate(225 480) scale(.65 .42)"/>
+    <use href="#tuft" transform="translate(121 481) scale(.8 .3)"/>
+    <path d="M76 489Q303 468 605 496Q333 459 76 489M424 486Q475 448 554 442Q497 441 407 484M145 482Q69 453 21 478Q83 457 134 483"/>
+    <g fill="#c3984e">
+      <path d="M207 489Q306 478 379 491Q317 484 207 489M423 496Q543 490 596 498Q493 494 423 496"/>
+      <use href="#tuft" transform="translate(542 490) scale(.55 .37)"/>
+      <use href="#tuft" transform="translate(159 483) scale(.36 .3)"/>
+      <use href="#tuft" transform="translate(364 484) scale(.35 .23)"/>
+    </g>
+    <g class="chime" fill="none" stroke="#ba8b38" stroke-width="2.5" stroke-linecap="round">
+      <path d="m252 279 -17 -7M249 293l-27 1M253 307l-14 8"/>
+    </g>
+  </svg>
+
+  <div class="signature"><Kanji vertical /></div>
+  <button type="button" aria-label="Ring Suzu’s bell" title="Ring Suzu’s bell"></button>
+  <audio preload="none" src="/audio/bell.mp3"></audio>
+</figure>
+
+<script>
+  const portrait = document.querySelector<HTMLElement>(".portrait")!;
+  const sparks = portrait.querySelector<SVGSVGElement>(".sparks")!;
+  new IntersectionObserver(([entry]) => {
+    sparks.style.animationPlayState = entry.isIntersecting ? "running" : "paused";
+  }).observe(portrait);
+
+  const bell = portrait.querySelector("audio")!;
+  portrait.querySelector("button")!.addEventListener("click", () => {
+    bell.currentTime = 0;
+    void bell.play().catch(() => { /* The visual chime still works without audio. */ });
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      portrait.querySelector(".chime")!.animate(
+        [{ transform: "scale(0.7)", opacity: 0 }, { opacity: 1, offset: 0.25 }, { transform: "scale(1.6)", opacity: 0 }],
+        { duration: 680, iterations: 2, easing: "ease-out" },
+      );
+    }
+  });
+</script>
+
+<style>
+  .portrait { position: relative; aspect-ratio: 700 / 560; }
+  .grass, .foreground, .sparks { position: absolute; inset: 0; width: 100%; }
+  .cricket { position: absolute; left: 15.29%; top: 0; width: 69.14%; height: auto; }
+  .signature {
+    position: absolute;
+    width: 4%;
+    top: 12%;
+    right: 10.5%;
+    color: var(--brass);
+  }
+  .signature::after {
+    content: "";
+    display: block;
+    margin: 0.6rem auto 0;
+    width: 1px;
+    height: clamp(1rem, 2.8vw, 2.5rem);
+    background: var(--gold);
+  }
+  button {
+    position: absolute;
+    left: 43%;
+    top: 49%;
+    transform: translate(-50%, -50%);
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    width: 10%;
+    height: 18%;
+    border-radius: 50%;
+    cursor: pointer;
+  }
+  .sparks { animation: drift 6s ease-in-out infinite alternate; }
+  .chime {
+    transform-origin: 40% 52%;
+    transition: transform 240ms;
+  }
+  .portrait:has(button:is(:hover, :focus-visible)) .chime { transform: scale(1.25); }
+  @keyframes drift {
+    to { transform: translate(-3px, -7px); opacity: 0.68; }
+  }
+</style>

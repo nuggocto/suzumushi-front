@@ -83,15 +83,15 @@ const nixCommand = `nix --extra-experimental-features 'nix-command flakes' \\
 
     <ol class="library-steps">
       <li class="entry">
-        <h3 class="title"><span class="mono brass step-number" aria-hidden="true">1</span>Create your library</h3>
+        <h3 class="title">Create your library</h3>
         <CommandBlock command="suzumushi init ./suzumushi" label="Create library" />
       </li>
       <li class="entry">
-        <h3 class="title"><span class="mono brass step-number" aria-hidden="true">2</span>Add your music</h3>
+        <h3 class="title">Add your music</h3>
         <p>Copy folders, or copy or symlink individual audio files, into <code>./suzumushi/audio/library/</code>. You can keep your artist and album folders.</p>
       </li>
       <li class="entry">
-        <h3 class="title"><span class="mono brass step-number" aria-hidden="true">3</span>Open the player</h3>
+        <h3 class="title">Open the player</h3>
         <div class="stack">
           <CommandBlock command="suzumushi" label="Start listening" />
           <p>Run <code>suzumushi</code> (or <code>suzu</code> from a packaged install) from the folder containing <code>./suzumushi/</code>. The player finds your library automatically.</p>
@@ -151,11 +151,6 @@ const nixCommand = `nix --extra-experimental-features 'nix-command flakes' \\
     padding-block: 1.25rem;
   }
 
-  .step-number {
-    display: inline-block;
-    width: 2rem;
-  }
-
   .hand-steps {
     margin-top: 1rem;
   }
@@ -172,7 +167,7 @@ const nixCommand = `nix --extra-experimental-features 'nix-command flakes' \\
     /* A command's first line sits on the same baseline as the title beside it. */
     .library-steps .entry > :global(.command),
     .library-steps .entry > .stack {
-      margin-top: -0.45rem;
+      margin-top: -0.8rem;
     }
   }
 </style>

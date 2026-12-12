@@ -1,30 +1,21 @@
-/*
-  The page works the way the player does: it never paints a background.
-  Everything sits on one black night, in two typefaces and three sizes.
-  Shippori Mincho speaks; IBM Plex Mono is whatever you type or the player shows.
-*/
-
+/* One white page, with brass details picked out from Suzu’s bell. */
 :root {
-  color-scheme: dark;
+  color-scheme: light;
+  --font-display: "Instrument Serif", Georgia, serif;
+  --font-body: "DM Sans Variable", sans-serif;
+  --font-mono: "IBM Plex Mono", monospace;
 
-  --font-serif: "Shippori Mincho", "Iowan Old Style", Georgia, serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --paper: #fff;
+  --ink: #1c1c19;
+  --muted: #4b4b46;
+  --soft: #696962;
+  --line: #deded7;
+  --brass: #94651b;
+  --gold: #c29747;
 
-  --night: #000;
-  --ink: #ece5d3;
-  --muted: #a39f94;
-  --soft: #7b786f;
-  --line: #34322d;
-  --brass: #cda552;
-
-  /* Colors the player itself draws with: terminal green and cyan. */
-  --sage: #9fc28c;
-  --cyan: #86bdb5;
-
-  /* The only three sizes on the site. */
   --size-sm: 0.875rem;
-  --size-md: 1.125rem;
-  --size-lg: clamp(2.5rem, 1.5rem + 4.4vw, 4.5rem);
+  --size-md: 1.1875rem;
+  --size-lg: clamp(4rem, 8.5vw, 7.75rem);
 }
 
 @layer base {
@@ -39,17 +30,17 @@
 
   html {
     scroll-behavior: smooth;
-    background: var(--night);
+    background: var(--paper);
     -webkit-text-size-adjust: 100%;
   }
 
   body {
     min-width: 320px;
     margin: 0;
-    overflow-x: hidden;
-    background: var(--night);
+    letter-spacing: -0.02em;
+    background: var(--paper);
     color: var(--muted);
-    font: 500 var(--size-md) / 1.7 var(--font-serif);
+    font: 400 var(--size-md) / 1.55 var(--font-body);
     font-synthesis: none;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
@@ -57,7 +48,7 @@
 
   ::selection {
     background: var(--ink);
-    color: var(--night);
+    color: var(--paper);
   }
 
   :focus-visible {
@@ -84,6 +75,12 @@
   canvas {
     display: block;
     vertical-align: middle;
+  }
+
+  a,
+  button,
+  summary {
+    touch-action: manipulation;
   }
 
   button {
@@ -114,7 +111,8 @@
   kbd,
   pre {
     color: var(--ink);
-    font: 400 var(--size-sm) / 1.7 var(--font-mono);
+    font: 400 var(--size-sm) / 1.6 var(--font-mono);
+    letter-spacing: normal;
   }
 
   code {
@@ -125,6 +123,7 @@
     display: inline-block;
     border: 1px solid var(--line);
     padding: 0 0.4rem;
+    border-radius: 0.3rem;
   }
 
   summary {
@@ -149,7 +148,7 @@
   z-index: 100;
   transform: translateY(-200%);
   border: 1px solid var(--brass);
-  background: var(--night);
+  background: var(--paper);
   padding: 0.5rem 1rem;
 }
 
@@ -158,17 +157,29 @@
 }
 
 .shell {
-  width: min(100% - 2.5rem, 72rem);
+  width: min(100% - clamp(2.5rem, 16vw - 4rem, 14rem), 74rem);
   margin-inline: auto;
 }
 
 /* Display: the one large size, for a page's title and its section headings. */
 .display {
   margin: 0;
-  font-size: var(--size-lg);
-  font-weight: 500;
-  line-height: 1.12;
-  letter-spacing: -0.02em;
+  font: 400 var(--size-lg) / 0.96 var(--font-display);
+  letter-spacing: -0.027em;
+}
+
+.display em {
+  font-style: italic;
+}
+
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  color: var(--muted);
+  font: 400 var(--size-sm) / 1.4 var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.095em;
 }
 
 /* Titles at reading size stand out by weight and ink, not by size. */
@@ -180,11 +191,13 @@
 }
 
 .small {
+  letter-spacing: normal;
   font-size: var(--size-sm);
 }
 
 .mono {
-  font: 400 var(--size-sm) / 1.7 var(--font-mono);
+  font: 400 var(--size-sm) / 1.6 var(--font-mono);
+  letter-spacing: normal;
 }
 
 .brass {
@@ -216,6 +229,7 @@
 
 /* One layout runs through the site: what a thing is on the left, the thing itself on the right. */
 .entry {
+  border-top: 1px solid var(--line);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
@@ -237,7 +251,8 @@
 }
 
 .stack ol {
-  list-style: decimal;
+  padding-left: 0;
+  list-style: none;
 }
 
 .stack li + li {
@@ -260,6 +275,18 @@
   }
 }
 
+@media (max-width: 760px) {
+  :root {
+    --size-md: 1.0625rem;
+    --size-lg: clamp(3.75rem, min(20vw, 11svh), 6rem);
+  }
+
+  summary {
+    min-height: 2.75rem;
+    padding-block: 0.5rem;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -268,6 +295,7 @@
   *,
   ::before,
   ::after {
+    animation: none !important;
     transition-duration: 0.001ms !important;
   }
 }

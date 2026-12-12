@@ -1,383 +1,199 @@
 ---
-import { Image } from "astro:assets";
 import Layout from "../layouts/Layout.astro";
 import CommandBlock from "../components/CommandBlock.astro";
-import Kanji from "../components/Kanji.astro";
 import LivePlayer from "../components/LivePlayer.astro";
-import RailSample from "../components/RailSample.astro";
-import suzu from "../assets/suzu.png";
+import Suzu from "../components/Suzu.astro";
 import { SITE } from "../data/site";
 
 const installerCommand = `curl -fsS https://${SITE.domain}/install.sh | sh`;
-
-const features = [
-  {
-    title: "Find a track, build a queue",
-    description: "Search by artist, title, or filename. Add a track or a whole playlist, then reorder the queue from your keyboard.",
-    sample: [
-      ["/", "search artist, title, filename, and path"],
-      ["Enter", "add a track or a whole playlist"],
-      ["J or K", "move the selected item down or up"],
-    ],
-  },
-  {
-    title: "Pick up where you stopped",
-    description: "Suzumushi saves the queue, current track, and position on exit. Reopen it and press Space to resume.",
-    sample: [["State: Paused   Volume 50%"], { rail: 86 / 220, time: "1:26 / 3:40" }, ["Session restored; Space resumes"]],
-  },
-  {
-    title: "Use your media keys",
-    description: "Play, pause, seek, and skip from the terminal or your desktop's MPRIS media keys.",
-    sample: [["playerctl --player=suzumushi play-pause"], ["playerctl --player=suzumushi next"], ["playerctl --player=suzumushi metadata"]],
-  },
-  {
-    title: "Keep your library local",
-    description: "Audio and playlists stay in plain folders inside your Suzumushi root, with no database or network access.",
-    sample: [
-      ["suzumushi/audio/"],
-      ["├── library/"],
-      ["│   ├── Music/"],
-      ["│   └── Audiobooks/"],
-      ["└── playlists/"],
-      ["    └── Evening/"],
-    ],
-  },
-] as const;
-
-const steps = [
-  { title: "Create your library", command: "suzumushi init ./suzumushi" },
-  { title: "Add your audio", path: "./suzumushi/audio/library/" },
-  { title: "Open the player", command: "suzu" },
-] as const;
 ---
 
 <Layout>
   <section class="hero shell" aria-labelledby="hero-title">
-    <div class="hero-copy">
-      <h1 id="hero-title" class="display">Keep your music close.</h1>
-      <p class="hero-lede">
-        Suzumushi is a fully local terminal audio player for Linux. It reads audio from folders, searches it, builds a queue, and picks up where you left off.
+    <div class="copy">
+      <p class="eyebrow">
+        <svg width="48" height="24" viewBox="0 0 48 24" stroke="var(--gold)" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          {[3, 7, 13, 6, 16, 22, 12, 6, 15, 9, 5, 2].map((h,i) => <path d={`M${2+i*4} ${12-h/2}v${h}`}/>)}
+        </svg>
+        Terminal audio player
       </p>
-      <div class="hero-install">
-        <CommandBlock command={installerCommand} label="Install Suzumushi" />
-        <p class="small">
-          Version {SITE.version} for x86-64 GNU/Linux, installed to <code>~/.local/bin</code> without sudo.
-        </p>
+      <h1 class="display" id="hero-title">Keep your<br/>music <em>close.</em></h1>
+      <p class="lede">Suzumushi plays your local music in the Linux terminal. <span>Browse folders, build a queue, and pick up where you left off.</span></p>
+      <div class="installer"><CommandBlock command={installerCommand} label="Install Suzumushi on x86-64 GNU/Linux" /></div>
+      <div class="actions small">
+        <a href="#player" data-play-demo>
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <circle cx="10" cy="10" r="8.7" stroke="currentColor" stroke-width="1.5"/>
+            <path d="M8 6.5 14 10 8 13.5Z" fill="currentColor"/>
+          </svg>
+          Play demo
+        </a>
+        <a href="/install">Installation guide
+          <svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" fill="none" stroke-width="1.5" aria-hidden="true"><path d="M1 8H15m-6-6 6 6-6 6"/></svg>
+        </a>
       </div>
-      <p class="links small">
-        <a href="/install">Other ways to install</a>
-        <a href={SITE.github} target="_blank" rel="noreferrer">View source</a>
-      </p>
     </div>
-
-    <figure class="hero-figure">
-      <div class="suzu">
-        <Image
-          src={suzu}
-          alt="Suzu, a bell cricket cut from charcoal and ivory Japanese paper, holding a small brass bell"
-          widths={[320, 480, 720, 960]}
-          sizes="(min-width: 900px) 30rem, 72vw"
-          loading="eager"
-          fetchpriority="high"
-          class="suzu-image"
-        />
-      </div>
-      <Kanji vertical class="hero-kanji" />
-    </figure>
+    <div class="art"><Suzu /></div>
   </section>
 
-  <section id="player" class="shell" aria-label="Try the player">
+  <div class="shell">
     <LivePlayer />
-  </section>
 
-  <section class="section shell" aria-labelledby="features-title">
-    <h2 id="features-title" class="display section-heading">Three panes, all keyboard.</h2>
-    <p class="measure section-lede">
-      Your library on the left, playback in the middle, and the queue on the right. Suzu dances in a night meadow that grows with the music.
-    </p>
-    <div class="features">
-      {
-        features.map((feature) => (
-          <article class="feature">
-            <div>
-              <h3 class="title">{feature.title}</h3>
-              <p class="feature-text">{feature.description}</p>
-            </div>
-            <div class="sample">
-              {feature.sample.map((line) =>
-                "rail" in line ? (
-                  <span class="sample-line">
-                    <RailSample cells={20} progress={line.rail} status="Paused" />
-                    {`  ${line.time}`}
-                  </span>
-                ) : line.length === 2 ? (
-                  <span class="sample-line">
-                    <span class="sample-key">{line[0]}</span>
-                    {line[1]}
-                  </span>
-                ) : (
-                  <span class="sample-line">{line[0]}</span>
-                ),
-              )}
-            </div>
-          </article>
-        ))
-      }
-    </div>
-  </section>
+    <section class="notes" aria-label="Player features">
+      <article>
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 25V7h10l3 4h13v14H3Zm0-10h26"/></svg>
+        <h3 class="title">Your folders are the library</h3>
+        <p>Keep your albums and playlists in plain folders. Suzumushi needs no database, account, or network connection.</p>
+      </article>
+      <article>
+        <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="7" width="28" height="18" rx="3"/><path d="M7 12h1m4 0h1m5 0h1m5 0h1M7 16h1m4 0h1m5 0h1m5 0h1M11 20h10"/></svg>
+        <h3 class="title">Keep both hands on the keys</h3>
+        <p>Search by artist, title, or filename. Queue an entire playlist with <kbd>Enter</kbd> and reorder tracks with <kbd>J</kbd> and <kbd>K</kbd>.</p>
+      </article>
+      <article>
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 13a12 12 0 1 1 1 10M4 5v8h8M14 11l8 5-8 5z"/></svg>
+        <h3 class="title">Come back to the same note</h3>
+        <p>Your queue and position survive a restart. Press <kbd>Space</kbd> to resume or use your desktop’s media keys through MPRIS.</p>
+      </article>
+    </section>
 
-  <section class="section shell" aria-labelledby="first-listen-title">
-    <h2 id="first-listen-title" class="display section-heading">Your first listen.</h2>
-    <p class="measure section-lede">
-      After installation, create a Suzumushi folder and add your audio to its library. Suzumushi reads that library; it doesn't automatically scan your Music folder.
-    </p>
-    <ol class="steps">
-      {
-        steps.map((step, index) => (
-          <li class="step">
-            <h3 class="title">
-              <span class="step-number mono" aria-hidden="true">
-                {index + 1}
-              </span>
-              {step.title}
-            </h3>
-            <div class="step-body">
-              {"command" in step ? (
-                <CommandBlock command={step.command} label={step.title} />
-              ) : (
-                <p>
-                  Copy folders, or copy or symlink audio files, into <code>{step.path}</code>
-                </p>
-              )}
-              {index === 2 && (
-                <p>
-                  Run <code>suzu</code> or <code>suzumushi</code> from the folder containing <code>./suzumushi/</code>. Select a track in Library and press <kbd>Enter</kbd> to add it and start listening.
-                </p>
-              )}
-            </div>
-          </li>
-        ))
-      }
-    </ol>
-    <p class="small"><a href="/install#first-library">Read the setup instructions</a></p>
-  </section>
-
-  <section class="section closing shell" aria-labelledby="install-title">
-    <h2 id="install-title" class="display">Install Suzumushi.</h2>
-    <p class="measure section-lede">Install with one command on x86-64 GNU/Linux, from the AUR on Arch Linux, or with the flake on NixOS.</p>
-    <CommandBlock command={installerCommand} label="Install Suzumushi" />
-    <p class="links small closing-links">
-      <a href="/install">Other ways to install</a>
-      <a href={SITE.github} target="_blank" rel="noreferrer">View source</a>
-    </p>
-    <p class="small">Plays MP3, FLAC, 16-bit PCM WAV, and Ogg Vorbis.</p>
-  </section>
+    <section class="setup" aria-labelledby="setup-title">
+      <div>
+        <p class="eyebrow">Getting started</p>
+        <h2 class="display" id="setup-title">First <em>listen.</em></h2>
+        <p>Install v{SITE.version} on x86-64 GNU/Linux without sudo. For Arch Linux, NixOS, or a source build, see the <a href="/install">installation guide</a>.</p>
+        <p class="small">Plays MP3, FLAC, 16-bit PCM WAV, and Ogg Vorbis.</p>
+      </div>
+      <ol>
+        <li>
+          <h3 class="title">Install Suzumushi</h3>
+          <CommandBlock command={installerCommand} label="Install Suzumushi" />
+        </li>
+        <li>
+          <h3 class="title">Create your library</h3>
+          <CommandBlock command="suzumushi init ./suzumushi" label="Create library" />
+          <p>Copy your music into <code>./suzumushi/audio/library/</code> or symlink individual files there.</p>
+        </li>
+        <li>
+          <h3 class="title">Open the player</h3>
+          <CommandBlock command="suzu" label="Open the player" />
+          <p>Run this from the same directory as the previous command. Select a track and press <kbd>Enter</kbd> to play.</p>
+        </li>
+      </ol>
+    </section>
+  </div>
 </Layout>
 
 <style>
   .hero {
     display: grid;
-    gap: 2.5rem;
-    padding-block: 2rem 3.5rem;
+    grid-template-columns: minmax(30rem, 44%) 1fr;
+    align-items: center;
+    padding-block: clamp(2.5rem, 3.65vw, 3.5rem);
   }
-
-  .hero > * {
-    min-width: 0;
+  .copy { max-width: 30.5rem; min-width: 0; }
+  .hero h1 { margin: 1.25rem 0 1.5rem -0.035em; }
+  .lede { max-width: 27rem; margin-bottom: 1.8rem; }
+  .art { width: 102%; }
+  .actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0 2rem;
+    margin-top: 1rem;
+    font-weight: 550;
   }
-
-  .hero-lede {
-    max-width: 33rem;
-    margin: 1.75rem 0 0;
+  .actions a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 2.75rem;
+    text-decoration: none;
   }
-
-  .hero-install {
-    margin-top: 2rem;
-  }
-
-  .hero-install p {
-    margin: 0;
-  }
-
-  .hero-copy .links {
-    margin: 1.25rem 0 0;
-  }
-
-  .hero-figure {
-    position: relative;
-    justify-self: center;
-    width: min(72vw, 22rem);
-    margin: 0;
-  }
-
-  /* The one unprompted motion on the page: Suzu comes out of the dark. */
-  .suzu {
-    display: block;
-    width: 100%;
-    animation: emerge 2.4s ease-out both;
-  }
-
-  .suzu :global(.suzu-image) {
-    display: block;
-    width: 100%;
-    height: auto;
-  }
-
-  @keyframes emerge {
-    from {
-      opacity: 0;
-    }
-  }
-
-  .hero-figure :global(.hero-kanji) {
-    position: absolute;
-    top: 40%;
-    right: 0;
-    width: var(--size-lg);
-    color: var(--brass);
-    pointer-events: none;
-  }
-
-  @media (min-width: 900px) {
-    .hero {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 30rem);
-      gap: 3rem;
-      align-items: end;
-      padding-block: 0.5rem 4.5rem;
-    }
-
-    .hero-copy {
-      padding-bottom: 3rem;
-    }
-
-    .hero-figure {
-      width: 100%;
-    }
-  }
-
-  .section {
-    padding-top: 6rem;
-  }
-
-  .section-heading {
-    max-width: 16ch;
-  }
-
-  .section-lede {
-    margin: 1.75rem 0 0;
-  }
-
-  .features {
+  .notes, .setup {
     display: grid;
-    gap: 3.5rem;
-    margin-top: 4rem;
+    gap: 4vw;
+    margin-top: 5rem;
   }
-
-  .feature {
-    display: grid;
-    gap: 1.25rem;
-  }
-
-  .feature > * {
-    min-width: 0;
-  }
-
-  .feature-text {
-    max-width: 30rem;
-    margin: 0.5rem 0 0;
-  }
-
-  .sample {
-    display: grid;
-    overflow-x: auto;
-    color: var(--ink);
-    font: 400 var(--size-sm) / 1.7 var(--font-mono);
-    scrollbar-width: thin;
-    scrollbar-color: var(--line) transparent;
-  }
-
-  .sample-line {
-    display: block;
-    white-space: pre;
-  }
-
-  .sample-key {
-    display: inline-block;
-    min-width: 8ch;
-    color: var(--brass);
-  }
-
-  .steps {
-    display: grid;
-    gap: 2.5rem;
-    margin: 4rem 0 2.5rem;
-    padding: 0;
-    list-style: none;
-  }
-
-  .step {
-    display: grid;
-    gap: 0.5rem;
-  }
-
-  .step > * {
-    min-width: 0;
-  }
-
-  .step-number {
-    display: inline-block;
+  .notes { grid-template-columns: repeat(3, 1fr); }
+  .notes svg {
     width: 2rem;
-    color: var(--brass);
+    margin-bottom: 1.25rem;
+    stroke: var(--brass);
+    fill: none;
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+    stroke-linecap: round;
   }
-
-  .step-body {
-    padding-left: 2rem;
+  .notes p, li p { margin-top: 0.75rem; }
+  .setup {
+    border-top: 1px solid var(--line);
+    padding-top: 5rem;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);
+    gap: 10%;
   }
-
-  .step-body p {
-    margin: 0;
+  .setup h2 { margin: 1.25rem 0 2rem; }
+  .setup .small { margin-top: 1.25rem; color: var(--soft); }
+  .setup h3 { margin-bottom: 0.75rem; }
+  li + li { margin-top: 2rem; }
+  @media (max-width: 1100px) {
+    .hero { grid-template-columns: 48% 52%; }
+    .art { width: 104%; }
+    .installer { display: none; }
+    .actions { margin-top: 0; gap: 0 1.25rem; }
+    .actions a:first-child { padding-inline: 1.125rem; border: 1px solid; border-radius: 0.5rem; }
   }
-
-  .step-body p + p,
-  .step-body :global(.command) + p {
-    margin-top: 0.5rem;
+  @media (max-width: 900px) {
+    .notes, .setup { gap: 2rem; }
+    .notes { grid-template-columns: 1fr; }
+    .notes article { display: grid; grid-template-columns: 2rem 1fr; gap: 0 1.5rem; }
+    .notes svg { grid-row: span 2; }
   }
-
-  @media (min-width: 900px) {
-    .feature,
-    .step {
-      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-      gap: 4rem;
-      align-items: start;
+  @media (max-width: 760px) {
+    .hero, .setup { grid-template-columns: minmax(0, 1fr); }
+    .hero { max-width: 32rem; padding-block: clamp(1rem, 4svh, 2.5rem) 2rem; }
+    .hero h1 { margin-block: clamp(0.625rem, 1.8svh, 1rem); }
+    .copy { display: contents; }
+    .hero h1, .lede { text-align: center; }
+    .hero .eyebrow, .actions { justify-content: center; }
+    .lede { margin: 0 auto 1.25rem; }
+    .art {
+      grid-row: 3;
+      width: min(96%, 41svh, 23rem);
+      margin: -0.75rem auto 0;
     }
-
-    .step-body {
-      padding-left: 0;
+    .actions { gap: 0 clamp(0.75rem, 5vw, 1.75rem); }
+    .notes, .setup { margin-top: 3.5rem; }
+    .notes article { gap: 0 1rem; }
+    .setup { padding-top: 3.5rem; }
+  }
+  @media (max-width: 760px) and (max-height: 680px) {
+    .hero { padding-block: 1rem; }
+    .lede { margin-bottom: 0.875rem; }
+    .art { width: min(94%, max(12rem, 100svh - 23rem)); }
+  }
+  @media (max-width: 360px) {
+    .actions a:first-child { padding-inline: 0.75rem; }
+    .actions a:last-child svg { display: none; }
+    .actions a { gap: 0.3rem; }
+  }
+  @media (min-width: 568px) and (max-height: 500px) {
+    .hero {
+      max-width: none;
+      grid-template-columns: 53% 47%;
+      padding-block: 0.75rem;
     }
-
-    /* A command's first line sits on the same baseline as its step title. */
-    .step-body :global(.command-text),
-    .step-body :global(.command-copy) {
-      margin-top: -0.45rem;
-    }
+    .copy { display: block; }
+    .art { grid-row: auto; margin: 0; width: 100%; }
+    .hero h1, .lede { text-align: left; }
+    .hero .eyebrow { display: none; }
+    .hero h1 { margin-block: 0 0.5rem; }
+    .lede { margin: 0 0 0.65rem; }
+    .actions { justify-content: start; gap: 0 0.75rem; }
+    .actions a:first-child { padding-inline: 0.65rem; }
+    .actions a:last-child svg { display: none; }
   }
-
-  .closing :global(.command) {
-    max-width: 36rem;
-    margin-top: 2rem;
-  }
-
-  .closing-links {
-    margin: 1.25rem 0 1.5rem;
-  }
-
-  .closing > p:last-child {
-    margin: 0;
-    color: var(--soft);
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .suzu {
-      animation: none;
-    }
+  @media (max-height: 360px) {
+    .lede span { display: none; }
   }
 </style>

@@ -1,6 +1,7 @@
 ---
-import "@fontsource/shippori-mincho/latin-500.css";
-import "@fontsource/shippori-mincho/latin-700.css";
+import "@fontsource/instrument-serif/latin-400.css";
+import "@fontsource/instrument-serif/latin-400-italic.css";
+import "@fontsource-variable/dm-sans";
 import "@fontsource/ibm-plex-mono/latin-400.css";
 import "@fontsource/ibm-plex-mono/latin-600.css";
 import "../styles/global.css";
@@ -17,7 +18,8 @@ interface Props {
 const { title, description = SITE.description, noindex = false } = Astro.props;
 const pageTitle = title ? `${title} · ${SITE.name}` : `${SITE.name} · ${SITE.description}`;
 const canonical = new URL(Astro.url.pathname, Astro.site ?? `https://${SITE.domain}`).href;
-const socialImage = new URL("/og-image.png", Astro.site ?? `https://${SITE.domain}`).href;
+const socialImage = new URL("/og-image.png?v=suzu", canonical).href;
+const socialAlt = "Suzumushi — Keep your music close. Suzu holds a brass bell among the meadow grasses.";
 ---
 
 <!doctype html>
@@ -26,13 +28,14 @@ const socialImage = new URL("/og-image.png", Astro.site ?? `https://${SITE.domai
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="generator" content={Astro.generator} />
-    <meta name="theme-color" content="#000000" />
-    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#ffffff" />
+    <meta name="color-scheme" content="light" />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
+    <link rel="icon" href="/favicon-32.png?v=suzu" type="image/png" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=suzu" sizes="180x180" />
     <link rel="manifest" href="/site.webmanifest" />
     {noindex && <meta name="robots" content="noindex, nofollow" />}
 
@@ -42,12 +45,15 @@ const socialImage = new URL("/og-image.png", Astro.site ?? `https://${SITE.domai
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={socialImage} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:alt" content={socialAlt} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={pageTitle} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={socialImage} />
+    <meta name="twitter:image:alt" content={socialAlt} />
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>

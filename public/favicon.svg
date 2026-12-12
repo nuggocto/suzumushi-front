@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="#1c1c19">
+  <title>Suzumushi</title>
+  <style>
+    @media (prefers-color-scheme: dark) {
+      svg { fill: #fff; }
+    }
+  </style>
+  <path d="M22 17C15 0 3-3 0 13 6 2 13 8 19 19M26 17C33 0 45-3 48 13 42 2 35 8 29 19"/>
+  <path fill-rule="evenodd" d="M18 14a6 6 0 1 1 12 0 6 6 0 1 1-12 0m4 0a2 2 0 1 0 4 0 2 2 0 1 0-4 0"/>
+  <path d="M8 33Q11 29 11 26C12 13 36 13 37 26Q37 29 40 33Q24 36 8 33M8 36Q24 39 40 36L43 41Q24 44 5 41Z"/>
+  <path fill="#c29747" d="M19 43Q24 43.5 29 43C28 49 20 49 19 43"/>
+</svg>

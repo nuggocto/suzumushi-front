@@ -1,6 +1,4 @@
 ---
-// A command as you would see it in your own terminal: a prompt, the text, and
-// nothing around it. The label names the command for screen readers.
 interface Props {
   command: string;
   label?: string;
@@ -10,69 +8,83 @@ const { command, label = "Command" } = Astro.props;
 ---
 
 <div class="command" data-command>
-  <pre class="command-text" tabindex="0" aria-label={label}><span class="command-prompt" aria-hidden="true">$ </span><code>{command}</code></pre>
-  <button type="button" class="command-copy" data-copy-button aria-label={`Copy: ${label}`}>Copy</button>
+  <pre class="command-text" tabindex="0" aria-label={label}><span aria-hidden="true">$ </span><code>{command}</code></pre>
+  <button type="button" data-copy-button aria-label={`Copy: ${label}`} title="Copy command">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <g><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></g>
+      <path class="check" d="m4 12 5 5L20 6"/>
+    </svg>
+    <span role="status"></span>
+  </button>
 </div>
 
 <script>
   document.querySelectorAll<HTMLButtonElement>("[data-copy-button]").forEach((button) => {
+    const status = button.querySelector("span")!;
+    let timer: number;
     button.addEventListener("click", async () => {
-      const code = button.closest("[data-command]")?.querySelector("code")?.textContent;
+      const code = button.closest("[data-command]")?.querySelector("code");
       if (!code) return;
-
       try {
-        await navigator.clipboard.writeText(code.trim());
-        button.textContent = "Copied";
-        window.setTimeout(() => {
-          button.textContent = "Copy";
-        }, 1600);
+        await navigator.clipboard.writeText(code.textContent.trim());
+        button.classList.add("copied");
+        status.textContent = "Copied";
       } catch {
-        button.textContent = "Select";
+        window.getSelection()?.selectAllChildren(code);
+        status.textContent = "Selected for copying";
       }
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        button.classList.remove("copied");
+        status.textContent = "";
+      }, 1800);
     });
   });
 </script>
 
 <style>
   .command {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: start;
-    gap: 0 1rem;
-    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.25rem;
     min-width: 0;
-    max-width: 100%;
+    border: 1px solid #c9c8c0;
+    border-radius: 0.625rem;
+    padding: 0.4rem 0.4rem 0.4rem 1rem;
   }
-
-  .command-text {
+  pre {
     min-width: 0;
-    margin: 0;
-    overflow-x: auto;
-    padding-block: 0.6rem;
-    white-space: pre;
-    scrollbar-width: thin;
-    scrollbar-color: var(--line) transparent;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    padding-block: 0.5rem;
   }
-
-  .command-text code {
-    overflow-wrap: normal;
-  }
-
-  .command-prompt {
+  pre span {
     color: var(--brass);
+    padding-right: 0.25rem;
     user-select: none;
   }
-
-  .command-copy {
-    min-width: 3.75rem;
-    min-height: 2.75rem;
-    color: var(--soft);
-    font: 400 var(--size-sm) / 1 var(--font-mono);
-    text-align: right;
+  button {
+    display: grid;
+    place-items: center;
+    position: relative;
+    min-width: 2.75rem;
+    height: 2.75rem;
+    color: var(--ink);
     cursor: pointer;
   }
-
-  .command-copy:hover {
-    color: var(--brass);
+  button:hover, button.copied { color: var(--brass); }
+  svg { width: 1.25rem; }
+  button:not(.copied) .check, .copied g { display: none; }
+  button span { position: absolute; }
+  button span:not(:empty) {
+    bottom: 100%;
+    right: 0;
+    padding: 0.25rem 0.5rem;
+    font: 500 var(--size-sm) / 1.5 var(--font-body);
+    white-space: nowrap;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 0.3rem;
   }
 </style>
