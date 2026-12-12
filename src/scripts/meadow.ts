@@ -47,7 +47,19 @@ const MAX_STARS = 96;
 const BRIGHT_STAR_EVERY = 7;
 const MOON_MIN_SKY_DOTS = 12;
 const MOON_GLOW_DOTS = 2.4;
-export const MEADOW_MAX_ROWS = 16;
+const MEADOW_MAX_ROWS = 16;
+// Four rows of sky, one for the title, a gap, and Suzu's eight rows.
+const MIN_STAGE_ROWS = 14;
+
+/** Fit the artwork to short screens while keeping the terminal text at full size. */
+export function stageLayout(height: number, lineHeight: number) {
+  const rows = Math.max(MIN_STAGE_ROWS, Math.floor(height / lineHeight));
+  const rowHeight = Math.min(lineHeight, height / rows);
+  const cell = { width: rowHeight * 0.4, height: rowHeight };
+  // Give the sky a quarter of the stage, plus any space above a full meadow.
+  const titleRow = Math.max(Math.ceil(rows / 4), rows - 1 - MEADOW_MAX_ROWS);
+  return { rows, titleRow, cell };
+}
 
 export function pastel(position: number): Rgb {
   const p = clamp(position, 0, 1);
@@ -128,7 +140,7 @@ type Field = { width: number; height: number; sky: number; meadow: number };
 export type StageFrame = {
   columns: number;
   rows: number;
-  titleRows: number;
+  titleRow: number;
   status: PlayerStatus;
   levels: number[];
   progress: number | null;
@@ -160,12 +172,11 @@ export class Meadow {
     cell: { width: number; height: number },
     seconds: number,
   ) {
-    const meadowRows = Math.min(frame.rows - frame.titleRows, MEADOW_MAX_ROWS);
     const field: Field = {
       width: frame.columns * 2,
       height: frame.rows * 4,
-      sky: (frame.rows - frame.titleRows - meadowRows) * 4,
-      meadow: meadowRows * 4,
+      sky: frame.titleRow * 4,
+      meadow: (frame.rows - frame.titleRow - 1) * 4,
     };
     const size = field.width * field.height;
     if (this.light.length !== size) {

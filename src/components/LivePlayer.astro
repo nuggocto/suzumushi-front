@@ -151,7 +151,8 @@ const touchKeys = [
 </section>
 
 <script>
-  import { BANDS, MEADOW_MAX_ROWS, Meadow, css, drawRail, pastel, type PlayerStatus } from "../scripts/meadow";
+  import { createPlayback } from "../scripts/playback";
+  import { BANDS, Meadow, css, drawRail, pastel, stageLayout, type PlayerStatus } from "../scripts/meadow";
 
   type Track = { title: string; duration: number; spectrum?: Uint8Array };
   type Row =
@@ -161,7 +162,6 @@ const touchKeys = [
     | { kind: "track"; track: string; depth: number; parents: string[] }
     | { kind: "playlist"; name: string; tracks: string[] };
   type Focus = "library" | "player" | "queue";
-  type Status = "Stopped" | "Playing" | "Paused";
 
   const TRACKS: Record<string, Track> = {
     "evening-bells": { title: "Evening Bells", duration: 36 },
@@ -369,17 +369,8 @@ const touchKeys = [
       focus: (compactLayout.matches ? "player" : "library") as Focus,
       collapsed: new Set<string>(),
       librarySelection: 2,
-      queue: ["evening-bells", "paper-wings", "moonlit-pond"],
-      queueSelection: 0,
-      current: "evening-bells" as string | null,
-      position: 0,
-      status: "Paused" as Status,
       volume: 50,
       muted: false,
-      shuffle: false,
-      shuffleOrder: [] as string[],
-      shuffleCursor: -1,
-      repeat: "off" as "off" | "queue" | "one",
       help: false,
       closed: false,
       search: null as null | { query: string; selection: number },
@@ -453,164 +444,8 @@ const touchKeys = [
       }
     }
 
-    function shuffleInPlace(items: string[], start = 0) {
-      for (let right = items.length - 1; right > start; right -= 1) {
-        const left = start + Math.floor(Math.random() * (right - start + 1));
-        [items[left], items[right]] = [items[right], items[left]];
-      }
-    }
-
-    function refreshShuffleOrder() {
-      state.shuffleOrder = [];
-      state.shuffleCursor = -1;
-      if (!state.shuffle) return;
-      state.shuffleOrder = [...state.queue];
-      shuffleInPlace(state.shuffleOrder);
-      if (state.current && state.status !== "Stopped") {
-        const position = state.shuffleOrder.indexOf(state.current);
-        if (position >= 0) {
-          [state.shuffleOrder[0], state.shuffleOrder[position]] = [
-            state.shuffleOrder[position],
-            state.shuffleOrder[0],
-          ];
-          state.shuffleCursor = 0;
-        }
-      }
-    }
-
-    function extendShuffleOrder(added: string[]) {
-      if (!state.shuffle) return;
-      const suffixStart = Math.min(state.shuffleCursor + 1, state.shuffleOrder.length);
-      state.shuffleOrder.push(...added);
-      shuffleInPlace(state.shuffleOrder, suffixStart);
-    }
-
-    function removeFromShuffleOrder(id: string) {
-      if (!state.shuffle) return;
-      const position = state.shuffleOrder.indexOf(id);
-      if (position < 0) return;
-      state.shuffleOrder.splice(position, 1);
-      if (position <= state.shuffleCursor) state.shuffleCursor -= 1;
-    }
-
-    function append(ids: string[]): boolean {
-      if (ids.some((id) => state.queue.includes(id))) {
-        notify("Audio already in Queue");
-        return false;
-      }
-      const start = state.queue.length;
-      state.queue.push(...ids);
-      extendShuffleOrder(ids);
-      if (!state.current) {
-        state.queueSelection = start;
-        startTrack(state.queue[start], "Playing");
-        refreshShuffleOrder();
-      }
-      return true;
-    }
-
-    function startTrack(id: string, status: Status) {
-      state.current = id;
-      state.position = 0;
-      state.status = status;
-      state.queueSelection = state.queue.indexOf(id);
-      if (state.shuffle) state.shuffleCursor = state.shuffleOrder.indexOf(id);
-    }
-
-    function stop(message = "Stopped") {
-      if (!state.current) {
-        notify("Nothing is playing");
-        return;
-      }
-      state.status = "Stopped";
-      state.position = 0;
-      notify(message);
-    }
-
-    function playPause() {
-      if (!state.current) {
-        if (!state.queue.length) {
-          notify("Queue a track before starting playback");
-          return;
-        }
-        startTrack(state.queue[state.queueSelection] ?? state.queue[0], "Playing");
-        refreshShuffleOrder();
-        notify("Playing");
-        return;
-      }
-      if (state.status === "Playing") {
-        state.status = "Paused";
-        notify("Paused");
-      } else {
-        const wasStopped = state.status === "Stopped";
-        state.status = "Playing";
-        if (wasStopped) refreshShuffleOrder();
-        notify("Playing");
-      }
-    }
-
-    function neighbour(step: 1 | -1): string | null {
-      if (!state.current || !state.queue.length) return null;
-      if (state.shuffle) {
-        const found = state.shuffleOrder.indexOf(state.current);
-        if (step === 1) {
-          const position = found >= 0 ? found : state.shuffleCursor;
-          const next = position + 1;
-          if (next < state.shuffleOrder.length) return state.shuffleOrder[next];
-          if (state.repeat === "queue" && state.shuffleOrder.length) return state.shuffleOrder[0];
-          return null;
-        }
-        const prev = found >= 0 ? found - 1 : state.shuffleCursor;
-        if (prev >= 0 && prev < state.shuffleOrder.length) return state.shuffleOrder[prev];
-        if (state.repeat === "queue" && state.shuffleOrder.length) return state.shuffleOrder.at(-1)!;
-        return null;
-      }
-      const index = state.queue.indexOf(state.current) + step;
-      if (index >= 0 && index < state.queue.length) return state.queue[index];
-      if (state.repeat === "queue" && state.queue.length) return step === 1 ? state.queue[0] : state.queue.at(-1)!;
-      return null;
-    }
-
-    function skip(step: 1 | -1) {
-      const next = neighbour(step);
-      if (!next) {
-        if (step === 1 && (state.status === "Playing" || state.status === "Paused")) {
-          stop("End of queue");
-        } else {
-          notify("End of queue");
-        }
-        return;
-      }
-      // Next and previous preserve the current playback mode.
-      startTrack(next, state.status);
-      notify(state.status === "Playing" ? `Playing: ${TRACKS[next].title}` : `Selected: ${TRACKS[next].title}`);
-    }
-
-    function seek(seconds: number) {
-      if (!state.current || state.status === "Stopped") {
-        notify("Nothing seekable is playing");
-        return;
-      }
-      const track = TRACKS[state.current];
-      state.position = Math.min(Math.max(state.position + seconds, 0), track.duration);
-      notify("Seeked");
-    }
-
-    function finishTrack() {
-      if (!state.current) return;
-      if (state.repeat === "one") {
-        state.position = 0;
-        return;
-      }
-      const next = neighbour(1);
-      if (next) {
-        startTrack(next, "Playing");
-      } else {
-        state.status = "Stopped";
-        state.position = 0;
-        notify("Queue finished");
-      }
-    }
+    const controls = createPlayback(["evening-bells", "paper-wings", "moonlit-pond"], TRACKS, notify);
+    const player = controls.state;
 
     function activateLibrary() {
       const row = visibleRows()[librarySelection()];
@@ -625,10 +460,10 @@ const touchKeys = [
           notify(state.collapsed.has(row.id) ? "Folder collapsed" : "Folder expanded");
           break;
         case "track":
-          if (append([row.track])) notify(`Queued: ${TRACKS[row.track].title}`);
+          if (controls.append([row.track])) notify(`Queued: ${TRACKS[row.track].title}`);
           break;
         case "playlist":
-          if (append(row.tracks)) notify(`Queued playlist: ${row.name} (${row.tracks.length} tracks)`);
+          if (controls.append(row.tracks)) notify(`Queued playlist: ${row.name} (${row.tracks.length} tracks)`);
           break;
         default:
           notify("Select a track or playlist to add it to the queue");
@@ -639,10 +474,10 @@ const touchKeys = [
       if (state.focus === "library") {
         const last = visibleRows().length - 1;
         setLibrarySelection(absolute === "first" ? 0 : absolute === "last" ? last : librarySelection() + step);
-      } else if (state.focus === "queue" && state.queue.length) {
-        const last = state.queue.length - 1;
-        const next = absolute === "first" ? 0 : absolute === "last" ? last : state.queueSelection + step;
-        state.queueSelection = Math.min(Math.max(next, 0), last);
+      } else if (state.focus === "queue" && player.queue.length) {
+        const last = player.queue.length - 1;
+        const next = absolute === "first" ? 0 : absolute === "last" ? last : player.queueSelection + step;
+        player.queueSelection = Math.min(Math.max(next, 0), last);
       }
     }
 
@@ -650,14 +485,16 @@ const touchKeys = [
       state.closed = false;
       state.help = false;
       state.search = null;
-      if (state.status === "Playing") state.status = "Paused";
-      if (state.current) notify("Session restored; Space resumes", true);
+      if (player.status === "Playing") player.status = "Paused";
+      if (player.current) notify("Session restored; Space resumes", true);
     }
 
     function quit() {
       // Closing the player keeps the queue, current track, and position.
       state.closed = true;
-      if (state.status === "Playing") state.status = "Paused";
+      state.help = false;
+      state.search = null;
+      if (player.status === "Playing") player.status = "Paused";
       state.notice = "";
       els.announce.textContent = "Suzumushi closed";
     }
@@ -748,10 +585,10 @@ const touchKeys = [
           break;
         case "Enter":
           if (state.focus === "library") activateLibrary();
-          else playPause();
+          else controls.playPause();
           break;
         case " ":
-          playPause();
+          controls.playPause();
           break;
         case "/":
           state.focus = "library";
@@ -763,19 +600,19 @@ const touchKeys = [
           notify("Help opened; press ? or Esc to close");
           break;
         case "s":
-          stop();
+          controls.stop();
           break;
         case "n":
-          skip(1);
+          controls.skip(1);
           break;
         case "p":
-          skip(-1);
+          controls.skip(-1);
           break;
         case "ArrowRight":
-          seek(5);
+          controls.seek(5);
           break;
         case "ArrowLeft":
-          seek(-5);
+          controls.seek(-5);
           break;
         case "+":
         case "=":
@@ -788,51 +625,21 @@ const touchKeys = [
           notify(state.muted ? "Muted" : "Unmuted");
           break;
         case "x":
-          state.shuffle = !state.shuffle;
-          refreshShuffleOrder();
-          notify(state.shuffle ? "Shuffle: on" : "Shuffle: off");
+          controls.toggleShuffle();
           break;
         case "r":
-          state.repeat = state.repeat === "off" ? "queue" : state.repeat === "queue" ? "one" : "off";
-          notify(`Repeat: ${state.repeat}`);
+          controls.cycleRepeat();
           break;
         case "J":
         case "K":
-          if (state.focus !== "queue" || !state.queue.length) return true;
-          {
-            const from = state.queueSelection;
-            const to = from + (key === "J" ? 1 : -1);
-            if (to < 0 || to >= state.queue.length) return true;
-            [state.queue[from], state.queue[to]] = [state.queue[to], state.queue[from]];
-            state.queueSelection = to;
-            notify("Queue order changed");
-          }
+          if (state.focus === "queue") controls.moveSelected(key === "J" ? 1 : -1);
           break;
         case "d":
         case "Delete":
-          if (state.focus !== "queue" || !state.queue.length) return true;
-          {
-            const [removed] = state.queue.splice(state.queueSelection, 1);
-            removeFromShuffleOrder(removed);
-            if (removed === state.current && state.status === "Stopped") {
-              state.current = null;
-              state.position = 0;
-            }
-            state.queueSelection = Math.min(state.queueSelection, Math.max(state.queue.length - 1, 0));
-            notify(`Removed: ${TRACKS[removed].title}`);
-          }
+          if (state.focus === "queue") controls.removeSelected();
           break;
         case "c":
-          if (state.focus !== "queue") return true;
-          state.queue = [];
-          state.shuffleOrder = [];
-          state.shuffleCursor = -1;
-          state.queueSelection = 0;
-          if (state.status === "Stopped") {
-            state.current = null;
-            state.position = 0;
-          }
-          notify("Queue cleared");
+          if (state.focus === "queue") controls.clearQueue();
           break;
         case "q":
           quit();
@@ -878,8 +685,8 @@ const touchKeys = [
     }
 
     function playProgress(): number | null {
-      const track = state.current ? TRACKS[state.current] : null;
-      return track ? Math.min(state.position / track.duration, 1) : null;
+      const track = player.current ? TRACKS[player.current] : null;
+      return track ? Math.min(player.position / track.duration, 1) : null;
     }
 
     // Each sample ships with the output of Suzu's SpectrumAnalyzer: 32 bytes
@@ -898,8 +705,8 @@ const touchKeys = [
 
     const bands = new Array<number>(BANDS).fill(0);
     function levels(): number[] {
-      const spectrum = state.current && TRACKS[state.current].spectrum;
-      if (!spectrum || state.muted || !state.volume || state.status !== "Playing") return bands.fill(0);
+      const spectrum = player.current && TRACKS[player.current].spectrum;
+      if (!spectrum || state.muted || !state.volume || player.status !== "Playing") return bands.fill(0);
       const offset = Math.floor(audio.currentTime * 44100 / 1024) * BANDS;
       for (let i = 0; i < BANDS; i++) bands[i] = (spectrum[offset + i] ?? 0) / 255;
       return bands;
@@ -908,7 +715,7 @@ const touchKeys = [
     // The stage's clock. With reduced motion it only jumps ahead when the
     // player's state changes, so every transition lands at once and holds still.
     let sceneSeconds = 0;
-    let sceneStatus: PlayerStatus = state.status;
+    let sceneStatus: PlayerStatus = player.status;
     let lastSuzuKey = "";
     let lastSuzuSpans: [number, number][] = [];
 
@@ -934,28 +741,32 @@ const touchKeys = [
     function measureScene() {
       if (!playerShown()) return;
       const size = parseFloat(getComputedStyle(terminal).fontSize);
-      const cell = { width: size * 0.6, height: size * 1.5 };
+      const textCell = { width: size * 0.6, height: size * 1.5 };
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const columns = Math.floor(els.stage.clientWidth / cell.width);
-      const rows = Math.floor(els.stage.clientHeight / cell.height);
-      const paneColumns = Math.floor(panes.player.clientWidth / cell.width) - 2;
-      const times = `${els.elapsed.textContent} / ${els.total.textContent}`;
-      const cells = Math.min(Math.max(paneColumns - times.length - 4, 4), 30);
-      const width = columns * cell.width;
-      const height = rows * cell.height;
-      const compact = columns < 8 || rows < 9;
+      const stageHeight = els.stage.clientHeight;
+      const compact = els.stage.clientWidth < 8 * textCell.width || stageHeight < 9 * textCell.height;
       els.suzu.style.display = compact ? "none" : "";
       els.meadow.style.display = compact ? "none" : "";
-      Object.assign(els.grid.style, { width: `${width}px`, height: `${height}px` });
+      if (compact) {
+        Object.assign(els.grid.style, { width: "100%", height: "100%" });
+        Object.assign(els.now.style, { top: "0", lineHeight: "" });
+        return;
+      }
 
-      const titleRows = 1;
-      const titleRow = Math.max(0, rows - titleRows - MEADOW_MAX_ROWS);
-      els.now.style.top = `${titleRow * cell.height}px`;
-      if (compact) return;
+      const { cell, rows, titleRow } = stageLayout(stageHeight, textCell.height);
+      const columns = Math.floor(els.stage.clientWidth / cell.width);
+      const width = columns * cell.width;
+      const height = rows * cell.height;
+      Object.assign(els.grid.style, { width: `${width}px`, height: `${height}px` });
+      Object.assign(els.now.style, { top: `${titleRow * cell.height}px`, lineHeight: `${cell.height}px` });
+
+      const paneColumns = Math.floor(panes.player.clientWidth / textCell.width) - 2;
+      const times = `${els.elapsed.textContent} / ${els.total.textContent}`;
+      const cells = Math.min(Math.max(paneColumns - times.length - 4, 4), 30);
       const ctx = sizeCanvas(els.meadow, width, height, dpr);
-      const railContext = sizeCanvas(els.rail, cells * cell.width, cell.height, dpr);
+      const railContext = sizeCanvas(els.rail, cells * textCell.width, textCell.height, dpr);
       if (!ctx || !railContext) return;
-      return { cell, columns, rows, width, titleRows, titleRow, cells, ctx, railContext };
+      return { cell, textCell, columns, rows, width, titleRow, cells, ctx, railContext };
     }
 
     let scene: ReturnType<typeof measureScene>;
@@ -966,14 +777,14 @@ const touchKeys = [
 
     function drawScene() {
       if (!scene) return;
-      const { cell, columns, rows, width, titleRows, titleRow, cells, ctx, railContext } = scene;
-      if (reducedMotion.matches && sceneStatus !== state.status) sceneSeconds += 3;
-      sceneStatus = state.status;
+      const { cell, textCell, columns, rows, width, titleRow, cells, ctx, railContext } = scene;
+      if (reducedMotion.matches && sceneStatus !== player.status) sceneSeconds += 3;
+      sceneStatus = player.status;
       const title = els.now.textContent ?? "";
-      const titleLength = Math.min([...title].length, columns);
+      const titleLength = Math.min(Math.ceil([...title].length * textCell.width / cell.width), columns);
       const titleStart = Math.floor(columns / 2) - Math.floor(titleLength / 2);
 
-      const playing = state.status === "Playing";
+      const playing = player.status === "Playing";
       const poseIndex = playing && !reducedMotion.matches ? Math.floor((sceneSeconds * 1000) / 200) % 4 : -1;
       const suzuKey = `${poseIndex}:${columns}:${width}:${cell.height}`;
       if (suzuKey !== lastSuzuKey) {
@@ -992,8 +803,8 @@ const touchKeys = [
         {
           columns,
           rows,
-          titleRows,
-          status: state.status,
+          titleRow,
+          status: player.status,
           levels: levels(),
           progress: playProgress(),
           // Suzu and the title keep a clear silhouette in front of the meadow.
@@ -1007,7 +818,7 @@ const touchKeys = [
         sceneSeconds,
       );
 
-      drawRail(railContext, cells, playProgress(), state.status, sceneSeconds, cell);
+      drawRail(railContext, cells, playProgress(), player.status, sceneSeconds, textCell);
     }
 
     function renderTouchControls() {
@@ -1016,10 +827,10 @@ const touchKeys = [
         button.setAttribute("aria-pressed", String(!overlay && button.dataset.focus === state.focus));
       }
       playback.hidden = overlay;
-      queueActions.hidden = overlay || state.focus !== "queue" || !state.queue.length;
+      queueActions.hidden = overlay || state.focus !== "queue" || !player.queue.length;
       exit.hidden = !overlay;
       exit.textContent = state.closed ? "Reopen player" : "Close";
-      shuffle.setAttribute("aria-pressed", String(state.shuffle));
+      shuffle.setAttribute("aria-pressed", String(player.shuffle));
       mute.setAttribute("aria-pressed", String(state.muted));
       const hints = {
         player: "Tap Library to add music or Queue to reorder tracks.",
@@ -1030,14 +841,14 @@ const touchKeys = [
     }
 
     function renderTime() {
-      els.elapsed.textContent = time(state.position);
+      els.elapsed.textContent = time(player.position);
       const progress = playProgress();
       els.elapsed.style.color = progress === null ? "" : css(pastel(progress));
     }
 
     function render() {
       if (compactLayout.matches) renderTouchControls();
-      const playing = state.status === "Playing";
+      const playing = player.status === "Playing";
       toggle.classList.toggle("playing", playing);
       toggleLabel.textContent = (playing ? "Pause" : "Play") + (compactLayout.matches ? "" : " demo");
       els.screen.hidden = state.help || state.closed;
@@ -1063,20 +874,20 @@ const touchKeys = [
       );
       renderRows(
         els.queue,
-        state.queue.map((id, index) => `${index + 1}. ${TRACKS[id].title}`),
-        state.queueSelection,
+        player.queue.map((id, index) => `${index + 1}. ${TRACKS[id].title}`),
+        player.queueSelection,
         state.focus === "queue",
         compactLayout.matches ? "Queue is empty\nTap a track in Library." : "Queue is empty\nSelect a track and press Enter.",
       );
 
-      const track = state.current ? TRACKS[state.current] : null;
+      const track = player.current ? TRACKS[player.current] : null;
       els.now.textContent = track ? track.title : "Nothing playing";
       renderTime();
       els.total.textContent = track ? time(track.duration) : "--:--";
-      els.state.textContent = `State: ${state.status}`;
-      els.state.dataset.status = state.status;
+      els.state.textContent = `State: ${player.status}`;
+      els.state.dataset.status = player.status;
       els.volume.textContent = state.muted ? `   Muted (${state.volume}%)` : `   Volume ${state.volume}%`;
-      els.modes.textContent = `Shuffle ${state.shuffle ? "on" : "off"}  Repeat ${state.repeat}`;
+      els.modes.textContent = `Shuffle ${player.shuffle ? "on" : "off"}  Repeat ${player.repeat}`;
       els.format.textContent = track ? "44100 Hz  1 ch" : "";
       renderStatus();
       layoutScene();
@@ -1107,22 +918,23 @@ const touchKeys = [
     // timeupdate arrives a few times a second. Read the exact position before
     // handling a key so changing the volume or focus never rewinds the track.
     function readPosition() {
-      if (!audio.paused) state.position = audio.currentTime;
+      if (!audio.paused) player.position = audio.currentTime;
     }
 
     // Start audio inside the user gesture, including on touch devices.
     function applyCommand() {
-      const src = state.current ? `/audio/${state.current}.mp3` : "";
+      const src = player.current ? `/audio/${player.current}.mp3` : "";
       if (src && audio.getAttribute("src") !== src) audio.src = src;
       audio.volume = state.volume / 100;
       audio.muted = state.muted;
-      if (state.status !== "Playing") audio.pause();
-      if (src && Math.abs(state.position - audio.currentTime) > 0.02) audio.currentTime = state.position;
-      if (state.status === "Playing" && audio.paused) {
-        if (state.current) void loadSpectrum(state.current);
+      if (player.status !== "Playing") audio.pause();
+      if (src && Math.abs(player.position - audio.currentTime) > 0.02) audio.currentTime = player.position;
+      if (player.status === "Playing" && player.current && audio.paused) {
+        const requested = player.current;
+        void loadSpectrum(requested);
         audio.play().catch((error) => {
-          if (error.name === "AbortError") return;
-          state.status = "Paused";
+          if (error.name === "AbortError" || player.status !== "Playing" || player.current !== requested) return;
+          player.status = "Paused";
           notify("Could not play this sample");
           render();
         });
@@ -1162,7 +974,7 @@ const touchKeys = [
         activateLibrary();
         state.search = null;
       } else {
-        state.queueSelection = index;
+        player.queueSelection = index;
       }
       applyCommand();
     });
@@ -1186,8 +998,8 @@ const touchKeys = [
       if (state.closed) reopen();
       state.help = false;
       state.search = null;
-      if (compactLayout.matches && (startOnly || state.status !== "Playing")) state.focus = "player";
-      if (!startOnly || state.status !== "Playing") playPause();
+      if (compactLayout.matches && (startOnly || player.status !== "Playing")) state.focus = "player";
+      if (!startOnly || player.status !== "Playing") controls.playPause();
       applyCommand();
       terminal.focus({ preventScroll: true });
     }
@@ -1207,7 +1019,7 @@ const touchKeys = [
     const frameLoop = (now: number) => {
       rafId = 0;
       if (!visible || document.hidden || reducedMotion.matches || !scene) return;
-      const interval = state.status === "Playing" ? 16 : meadow.moving(state.status) ? 33 : 100;
+      const interval = player.status === "Playing" ? 16 : meadow.moving(player.status) ? 33 : 100;
       if (now - lastFrame >= interval) {
         sceneSeconds += Math.min((now - lastFrame) / 1000, 0.1);
         lastFrame = now;
@@ -1234,16 +1046,16 @@ const touchKeys = [
     }).observe(term);
 
     audio.addEventListener("timeupdate", () => {
-      if (state.status !== "Playing") return;
-      const lastSecond = Math.floor(state.position);
-      state.position = audio.currentTime;
-      if (visible && scene && lastSecond !== Math.floor(state.position)) {
+      if (player.status !== "Playing") return;
+      const lastSecond = Math.floor(player.position);
+      player.position = audio.currentTime;
+      if (visible && scene && lastSecond !== Math.floor(player.position)) {
         renderTime();
         if (reducedMotion.matches) drawScene();
       }
     });
     audio.addEventListener("ended", () => {
-      finishTrack();
+      controls.finishTrack();
       applyCommand();
     });
 

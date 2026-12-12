@@ -1,21 +1,25 @@
+const version = "1.4.5";
+const tag = `v${version}`;
+const github = "https://github.com/nuggocto/suzumushi";
+
 export const SITE = {
   name: "Suzumushi",
-  version: "1.4.4",
+  version,
   domain: "suzumushi.org",
   description: "A calm, fully local terminal audio player for Linux.",
-  github: "https://github.com/nuggocto/suzumushi",
-  release: "https://github.com/nuggocto/suzumushi/releases/tag/v1.4.4",
+  github,
+  release: `${github}/releases/tag/${tag}`,
   aur: "https://aur.archlinux.org/packages/suzumushi-bin",
-  nixFlake: "github:nuggocto/suzumushi/v1.4.4",
-  nixDocs: "https://github.com/nuggocto/suzumushi/blob/v1.4.4/docs/nix.md",
-  license: "https://github.com/nuggocto/suzumushi/blob/shrek/LICENSE",
+  nixFlake: `github:nuggocto/suzumushi/${tag}`,
+  nixDocs: `${github}/blob/${tag}/docs/nix.md`,
+  license: `${github}/blob/shrek/LICENSE`,
 } as const;
 
 export const RELEASE = {
-  archive: "suzumushi-v1.4.4-x86_64-unknown-linux-gnu.tar.xz",
-  baseUrl: "https://github.com/nuggocto/suzumushi/releases/download/v1.4.4",
-  checksum: "6aecd44cf0594a431d67f9f66c328c09eed0e9aaf20d639967ff34ba868792d3",
-  installerChecksum: "0d79684c95b02dec602bda179270936a58e2baec1b7ab8c14e8be731982a3365",
+  archive: `suzumushi-${tag}-x86_64-unknown-linux-gnu.tar.xz`,
+  baseUrl: `${github}/releases/download/${tag}`,
+  checksum: "61e65457c6119e7d6f576f17b9e3e64cd37bc394e265250121ca8cca00baece4",
+  installerChecksum: "4f40c809c13607608d7bb758f06a5d0252d89030e0d8cde8382bc5b70ae28e24",
 } as const;
 
 export const NAV = [

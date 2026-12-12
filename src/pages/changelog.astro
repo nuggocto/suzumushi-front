@@ -4,6 +4,20 @@ import { SITE } from "../data/site";
 
 const releases = [
   {
+    version: "1.4.5",
+    date: "12 December 2026",
+    label: "Reliable resume and safer library paths",
+    summary:
+      "Stop now rewinds your saved position even if you quit immediately. A shorter replacement track starts from the beginning if the old position falls at or beyond its end.",
+    changes: [
+      "Resets the saved position when you stop after a playback error.",
+      "Rejects a symlink as the library root even when the path ends with a slash or a dot component.",
+      "Continues scanning with a warning if the metadata helper’s output thread cannot start.",
+      "Keeps compatible cached tags across updates and reduces repeated file checks and allocations during scans.",
+      "Updates Serde to 1.0.230 and serde_json to 1.0.157 to address three RustSec advisories in the JSON dependency.",
+    ],
+  },
+  {
     version: "1.4.4",
     date: "3 December 2026",
     label: "Smaller binary and stricter MP3 handling",

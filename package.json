@@ -1,6 +1,6 @@
 {
   "name": "suzumushi-front",
-  "version": "1.4.4",
+  "version": "1.4.5",
   "private": true,
   "type": "module",
   "scripts": {
@@ -13,7 +13,8 @@
     "lint:fix": "oxlint --fix",
     "fmt": "oxfmt",
     "fmt:check": "oxfmt --check",
-    "verify": "pnpm fmt:check && pnpm lint && pnpm check && pnpm build"
+    "test": "node --test tests/*.test.mjs",
+    "verify": "pnpm fmt:check && pnpm lint && pnpm test && pnpm check && pnpm build"
   },
   "dependencies": {
     "@astrojs/sitemap": "3.7.3",
