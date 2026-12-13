@@ -1,160 +1,34 @@
 ---
 import Layout from "../layouts/Layout.astro";
-import Suzu from "../components/Suzu.astro";
-
-const routes = [
-  { href: "/", label: "Home" },
-  { href: "/#player", label: "Terminal demo" },
-  { href: "/install", label: "Install" },
-  { href: "/changelog", label: "Changelog" },
-] as const;
+import Night from "../components/Night.astro";
 ---
 
-<Layout title="Not found" noindex>
-  <section class="lost shell" aria-labelledby="lost-title">
-    <div class="copy">
-      <p class="eyebrow">
-        <svg width="48" height="24" viewBox="0 0 48 24" stroke="var(--gold)" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-          {[2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2].map((h, i) => <path d={`M${2 + i * 4} ${12 - h / 2}v${h}`}/>)}
-        </svg>
-        Error 404
-      </p>
-      <h1 class="display" id="lost-title">This page<br/>went <em>quiet.</em></h1>
-      <p class="lede">There’s nothing at this address. The link may be out of date, or the page may have moved.</p>
-
-      <nav class="pane" aria-label="Pages on this site">
-        <p class="pane-title" aria-hidden="true">Library</p>
-        <p class="query"><span class="dim">Search:</span> <span data-path>this page</span><span class="cursor" aria-hidden="true"></span></p>
-        <p class="dim">No matches. Try one of these:</p>
-        <ul>
-          {routes.map((route) => (
-            <li><a href={route.href}><span>- {route.label}</span><span class="dim">{route.href}</span></a></li>
-          ))}
-        </ul>
-      </nav>
-    </div>
-
-    <div class="art">
-      <span class="numeral" aria-hidden="true">404</span>
-      <Suzu />
-    </div>
-  </section>
+<Layout title="404 · Page not found" noindex>
+  <Night>
+    <h1>
+      <svg viewBox="0 0 52 21" shape-rendering="crispEdges" role="img" aria-label="404">
+        <defs>
+          <path id="four" fill-rule="evenodd" d="M8 0h6v10h2v4h-2v4H9v-4H0v-4h1V8h2V6h1V5h1V4h1V3h1V2h1ZM9 5v5H5V9h1V8h1V7h1V5Z"/>
+          <g id="number">
+            <use href="#four"/>
+            <path fill-rule="evenodd" d="M22 0h8v1h2v2h2v12h-2v2h-2v1h-8v-1h-2v-2h-2V3h2V1h2Zm2 3h4v1h1v10h-1v1h-4v-1h-1V4h1Z"/>
+            <use href="#four" x="36"/>
+          </g>
+        </defs>
+        <use href="#number" y="3" fill="#302846"/>
+        <use href="#number" y="1" fill="#b9aacb"/>
+        <use href="#number" fill="#fff3d3"/>
+      </svg>
+    </h1>
+    <p>Wrong track. Suzu couldn’t find that page.</p>
+    <a class="button" href="/">← Back to the player</a>
+  </Night>
 </Layout>
 
-<script>
-  let path = location.pathname;
-  try {
-    path = decodeURIComponent(path);
-  } catch {
-    /* A malformed escape stays as typed. */
-  }
-  if (path !== "/") {
-    document.querySelectorAll("[data-path]").forEach((node) => {
-      node.textContent = path;
-    });
-  }
-</script>
-
 <style>
-  .lost {
-    display: grid;
-    grid-template-columns: minmax(28rem, 44%) 1fr;
-    align-items: center;
-    padding-block: clamp(2.5rem, 3.65vw, 3.5rem);
-  }
-  .copy { max-width: 30.5rem; min-width: 0; }
-  h1 { margin: 1.25rem 0 1.5rem -0.035em; }
-  .lede { max-width: 27rem; margin-bottom: 2.25rem; }
-
-  /* Drawn like a pane in the terminal demo: a ruled box with its title set into the top border. */
-  .pane {
-    position: relative;
-    border: 1px solid #97978e;
-    padding: 1.1rem 1ch 0.6rem;
-    color: var(--ink);
-    font: 400 var(--size-sm) / 1.5 var(--font-mono);
-    letter-spacing: normal;
-  }
-  .pane-title {
-    position: absolute;
-    top: -0.75em;
-    left: 0.9ch;
-    background: var(--paper);
-    padding-inline: 1ch;
-  }
-  .pane p { padding-inline: 1ch; }
-  .query { overflow-wrap: anywhere; }
-  .dim { color: var(--soft); }
-  .cursor {
-    display: inline-block;
-    width: 1ch;
-    height: 1.15em;
-    margin-left: 0.15ch;
-    vertical-align: -0.2em;
-    background: var(--brass);
-    animation: blink 1.1s steps(1) infinite;
-  }
-  ul { margin-top: 0.75rem; }
-  li a {
-    display: flex;
-    justify-content: space-between;
-    gap: 2ch;
-    min-height: 2.75rem;
-    align-items: center;
-    padding-inline: 1ch;
-    text-decoration: none;
-  }
-  li a:is(:hover, :focus-visible) {
-    background: var(--ink);
-    color: var(--paper);
-    outline: none;
-  }
-  li a:is(:hover, :focus-visible) .dim { color: #c9c8c0; }
-  @media (pointer: fine) {
-    li a { min-height: 2.1rem; }
-  }
-
-  .art {
-    position: relative;
-    isolation: isolate;
-    width: 102%;
-  }
-  .numeral {
-    position: absolute;
-    z-index: -1;
-    top: -6%;
-    left: 50%;
-    transform: translateX(-50%);
-    color: #f1efe7;
-    font: italic 400 clamp(9rem, 21vw, 19rem) / 1 var(--font-display);
-    letter-spacing: -0.04em;
-    user-select: none;
-  }
-
-  @keyframes blink {
-    50% { opacity: 0; }
-  }
-
-  @media (max-width: 1100px) {
-    .lost { grid-template-columns: 48% 52%; }
-    .art { width: 104%; }
-  }
-  @media (max-width: 760px) {
-    .lost {
-      grid-template-columns: minmax(0, 1fr);
-      max-width: 32rem;
-      padding-block: clamp(1rem, 4svh, 2.5rem) 0;
-    }
-    .copy { display: contents; }
-    h1 { margin-block: clamp(0.625rem, 1.8svh, 1rem); }
-    h1, .lede { text-align: center; }
-    .eyebrow { justify-content: center; }
-    .lede { margin: 0 auto 1.25rem; }
-    .art {
-      grid-row: 3;
-      width: min(92%, 36svh, 21rem);
-      margin: 0 auto 1.25rem;
-    }
-    .numeral { top: -10%; font-size: clamp(6.5rem, 34vw, 9.5rem); }
-  }
+  h1 svg { width: min(45vw, 36svh, 22rem); }
+  p { text-wrap: balance; }
+  :global(.night .notes) { display: none; }
+  :global(.night .head) { transform-origin: center; rotate: -9deg; }
+  :global(.site-footer) { margin-top: 0; }
 </style>

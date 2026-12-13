@@ -6,7 +6,7 @@ export const SITE = {
   name: "Suzumushi",
   version,
   domain: "suzumushi.org",
-  description: "A calm, fully local terminal audio player for Linux.",
+  description: "A local music player for your Linux terminal.",
   github,
   release: `${github}/releases/tag/${tag}`,
   aur: "https://aur.archlinux.org/packages/suzumushi-bin",
@@ -23,7 +23,7 @@ export const RELEASE = {
 } as const;
 
 export const NAV = [
-  { href: "/#player", label: "Player" },
+  { href: "/#player", label: "Demo" },
   { href: "/install", label: "Install" },
   { href: "/changelog", label: "Changelog" },
 ] as const;

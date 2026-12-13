@@ -1,21 +1,20 @@
-/* One white page, with brass details picked out from Suzu’s bell. */
 :root {
-  color-scheme: light;
-  --font-display: "Instrument Serif", Georgia, serif;
+  color-scheme: dark;
   --font-body: "DM Sans Variable", sans-serif;
   --font-mono: "IBM Plex Mono", monospace;
 
-  --paper: #fff;
-  --ink: #1c1c19;
-  --muted: #4b4b46;
-  --soft: #696962;
-  --line: #deded7;
-  --brass: #94651b;
-  --gold: #c29747;
+  --paper: #080c18;
+  --ink: #fff3da;
+  --muted: #c6cbe1;
+  --soft: #a1a9c7;
+  --line: #303750;
+  --brass: #ffcf78;
 
-  --size-sm: 0.875rem;
-  --size-md: 1.1875rem;
-  --size-lg: clamp(4rem, 8.5vw, 7.75rem);
+  --size-sm: 0.9375rem;
+  --size-md: clamp(1.25rem, 1.6vw, 1.5rem);
+  --size-lg: clamp(2.5rem, 4vw, 4.25rem);
+  --gutter: 6vw;
+  --header: clamp(4.5rem, 6.75vw, 6.5rem);
 }
 
 @layer base {
@@ -52,7 +51,7 @@
   }
 
   :focus-visible {
-    outline: 1px solid var(--brass);
+    outline: 2px solid var(--brass);
     outline-offset: 4px;
   }
 
@@ -157,29 +156,40 @@
 }
 
 .shell {
-  width: min(100% - clamp(2.5rem, 16vw - 4rem, 14rem), 74rem);
+  width: min(100% - 2 * var(--gutter), 70rem);
   margin-inline: auto;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  padding: 0 1.6rem;
+  min-height: 3.25rem;
+  border: 1px solid var(--brass);
+  border-radius: 0.35rem;
+  font: 600 var(--size-sm) / 1.2 var(--font-mono);
+  letter-spacing: 0;
+  background: var(--paper);
+  color: var(--brass);
+  text-decoration: none;
+  transition:
+    background 160ms,
+    color 160ms,
+    transform 180ms;
+}
+
+.button:hover {
+  background: var(--brass);
+  color: var(--paper);
 }
 
 /* Display: the one large size, for a page's title and its section headings. */
 .display {
   margin: 0;
-  font: 400 var(--size-lg) / 0.96 var(--font-display);
-  letter-spacing: -0.027em;
-}
-
-.display em {
-  font-style: italic;
-}
-
-.eyebrow {
-  display: flex;
-  align-items: center;
-  gap: 0.875rem;
-  color: var(--muted);
-  font: 400 var(--size-sm) / 1.4 var(--font-mono);
-  text-transform: uppercase;
-  letter-spacing: 0.095em;
+  font: 600 var(--size-lg) / 1.14 var(--font-mono);
+  letter-spacing: -0.06em;
 }
 
 /* Titles at reading size stand out by weight and ink, not by size. */
@@ -219,12 +229,26 @@
 }
 
 .page-head {
-  padding-block: 3rem 2rem;
+  padding-block: 4rem 3rem;
+  position: relative;
+  background: url("/stars.svg") right top no-repeat;
+  color: var(--ink);
+}
+
+.page-head::after {
+  content: "";
+  width: 10rem;
+  height: 100%;
+  background: url("../assets/suzu.svg") center/contain no-repeat;
+  position: absolute;
+  bottom: 0;
+  right: 4%;
+  pointer-events: none;
 }
 
 .page-head p {
-  max-width: 38rem;
-  margin: 1.5rem 0 0;
+  max-width: min(60%, 38rem);
+  margin: 1rem 0 0;
 }
 
 /* One layout runs through the site: what a thing is on the left, the thing itself on the right. */
@@ -232,6 +256,9 @@
   border-top: 1px solid var(--line);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
+  font-size: var(--size-sm);
+  line-height: 1.7;
+  letter-spacing: 0;
   gap: 1rem;
   padding-block: 2rem;
 }
@@ -269,16 +296,37 @@
   }
 
   .entry {
-    grid-template-columns: 15rem minmax(0, 42rem);
-    gap: 4rem;
+    grid-template-columns: 25% minmax(0, 46rem);
+    gap: 6%;
     padding-block: 2.5rem;
   }
 }
 
 @media (max-width: 760px) {
   :root {
-    --size-md: 1.0625rem;
-    --size-lg: clamp(3.75rem, min(20vw, 11svh), 6rem);
+    --size-md: 1.125rem;
+    --size-lg: min(10vw, 3rem);
+    --gutter: 5vw;
+    --header: 4.5rem;
+  }
+
+  .page-head {
+    padding-block: 2rem;
+    background: none;
+  }
+
+  .page-head::after {
+    display: none;
+  }
+
+  .page-head p {
+    max-width: 100%;
+  }
+
+  .button {
+    padding-inline: clamp(0.75rem, 4vw, 1.25rem);
+    gap: 0.45rem;
+    min-height: 3rem;
   }
 
   summary {

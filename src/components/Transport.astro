@@ -1,0 +1,119 @@
+<div class="deck mono" data-deck hidden>
+  <div class="controls">
+    <button type="button" aria-label="Previous track" data-skip="-1">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h3v16H4zm16 0L7 12l13 8Z"/></svg>
+    </button>
+    <button type="button" aria-label="Play" title="Play or pause (Space)" aria-keyshortcuts="Space" data-play>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path class="play" d="M6 3 21 12 6 21Z"/>
+        <path class="pause" d="M5 4h5v16H5zm9 0h5v16h-5z"/>
+      </svg>
+    </button>
+    <button type="button" aria-label="Next track" data-skip="1">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 4h3v16h-3zM4 4l13 8-13 8Z"/></svg>
+    </button>
+  </div>
+  <div class="track">
+    <strong data-track aria-live="polite"></strong>
+    <div><span data-clock></span> / <span data-length></span></div>
+  </div>
+  <div class="wave">
+    <svg viewBox="0 0 480 48" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <path id="samples" fill="none"></path>
+        <clipPath id="progress"><rect width="0" height="48"/></clipPath>
+      </defs>
+      <use href="#samples" stroke="#8288b0"/>
+      <use href="#samples" stroke="#ffcf78" clip-path="url(#progress)"/>
+    </svg>
+    <input type="range" min="0" step="0.1" value="0" aria-label="Seek" data-seek />
+  </div>
+  <div class="volume">
+    <button type="button" aria-label="Mute" data-mute>
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M11 4 5 9H2v6h3l6 5Z"/>
+        <path class="sound" d="M15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/>
+        <path class="silent" d="m16 9 6 6m-6 0 6-6"/>
+      </svg>
+    </button>
+    <input type="range" min="0" max="100" aria-label="Volume" value="50" data-level />
+  </div>
+  <a class="try" href="#player">
+    Terminal demo
+    <svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.8" fill="none" aria-hidden="true">
+      <path d="M8 1v13m-5-5 5 5 5-5"/>
+    </svg>
+  </a>
+</div>
+
+<style>
+  .deck:not([hidden]) {
+    display: grid;
+    align-items: center;
+    gap: clamp(1rem, 2.5vw, 3rem);
+    grid-template-columns: auto 13ch 1fr auto auto;
+    min-height: 8rem;
+    width: min(100% - var(--gutter) * 2, 76rem);
+    margin-inline: auto;
+    color: var(--ink);
+  }
+  .track { color: var(--soft); }
+  strong { font-weight: 600; color: var(--ink); }
+  .controls, .volume, .try { display: flex; align-items: center; }
+  .controls { gap: .3rem; }
+  button {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    cursor: pointer;
+    border-radius: 50%;
+    transition: color 150ms, transform 180ms;
+  }
+  button svg { width: 1.35rem; }
+  .controls svg { fill: currentColor; }
+  button:not([data-play]):hover { color: var(--brass); }
+  [data-play] { width: 3.25rem; height: 3.25rem; background: var(--brass); color: var(--paper); }
+  [data-play]:hover { transform: scale(1.08); }
+  [data-play]:active { transform: scale(.96); }
+  [data-playing] .play, .deck:not([data-playing]) .pause,
+  [aria-pressed="true"] .sound, [aria-pressed="false"] .silent { display: none; }
+  .wave { position: relative; }
+  .wave svg { width: 100%; height: 2.75rem; }
+  input { cursor: pointer; accent-color: var(--brass); }
+  [data-level] { width: clamp(4rem, 6vw, 6rem); height: 1.75rem; }
+  [data-seek] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
+  .wave:has(:focus-visible) { outline: 2px solid; outline-offset: 3px; }
+  .try {
+    text-decoration: none;
+    gap: .8rem;
+    min-height: 2.75rem;
+    color: var(--brass);
+    padding-left: 2.5vw;
+    border-left: 1px solid var(--line);
+  }
+  .try svg { transition: translate 180ms; }
+  .try:hover svg { translate: 0 4px; }
+  @media (max-width: 930px) {
+    [data-level] { display: none; }
+  }
+  @media (max-width: 760px) {
+    .deck:not([hidden]) {
+      width: min(92vw, 30rem);
+      min-height: 12rem;
+      gap: .25rem;
+      grid-template-columns: 1fr auto auto;
+      grid-template-areas: "track controls volume" "wave wave wave" "demo demo demo";
+      align-content: center;
+    }
+    .track { grid-area: track; }
+    .controls { grid-area: controls; gap: 0; }
+    [data-play] { width: 2.75rem; height: 2.75rem; }
+    .volume { grid-area: volume; }
+    .wave { grid-area: wave; }
+    .try { grid-area: demo; justify-self: center; padding: 0; border: 0; }
+  }
+  @media (max-width: 355px) {
+    button:not([data-play]) { width: 2.3rem; }
+  }
+</style>

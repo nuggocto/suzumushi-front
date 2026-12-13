@@ -49,15 +49,20 @@ const { command, label = "Command" } = Astro.props;
     justify-content: space-between;
     gap: 0.25rem;
     min-width: 0;
-    border: 1px solid #c9c8c0;
-    border-radius: 0.625rem;
-    padding: 0.4rem 0.4rem 0.4rem 1rem;
+    border: 1px solid #474f70;
+    border-radius: .45rem;
+    background: #101528;
+    padding: 0.25rem 0.35rem 0.25rem 1rem;
   }
   pre {
     min-width: 0;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
     padding-block: 0.5rem;
+  }
+  @media (max-width: 605px) {
+    .command { padding-left: .65rem; }
+    code { word-break: break-all; }
   }
   pre span {
     color: var(--brass);
@@ -70,7 +75,7 @@ const { command, label = "Command" } = Astro.props;
     position: relative;
     min-width: 2.75rem;
     height: 2.75rem;
-    color: var(--ink);
+    color: var(--muted);
     cursor: pointer;
   }
   button:hover, button.copied { color: var(--brass); }

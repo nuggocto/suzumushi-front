@@ -9,19 +9,19 @@ export type PlayerStatus = "Stopped" | "Playing" | "Paused";
 
 export const BANDS = 32;
 
-// The player's light-terminal palette from src/ui/palette.rs.
+// Pastels for a dark terminal, from warm bass to cool treble.
 const PASTEL: ReadonlyArray<readonly [number, Rgb]> = [
-  [0, [0xb8, 0x4a, 0x26]],
-  [0.25, [0xc0, 0x30, 0x6e]],
-  [0.5, [0x7b, 0x4f, 0xd0]],
-  [0.75, [0x2f, 0x6f, 0xc0]],
-  [1, [0x12, 0x80, 0x6a]],
+  [0, [0xff, 0xb9, 0x87]],
+  [0.25, [0xff, 0x99, 0xc6]],
+  [0.5, [0xcd, 0xb3, 0xff]],
+  [0.75, [0x96, 0xc5, 0xff]],
+  [1, [0xa4, 0xe7, 0xca]],
 ];
-const FIREFLY: Rgb = [0x7a, 0x40, 0x00];
-const MOON: Rgb = [0xa8, 0x74, 0x1a];
-const STAR: Rgb = [0x6e, 0x70, 0x90];
-const TRACK: Rgb = [0x3a, 0x40, 0x46];
-const WHITE: Rgb = [255, 255, 255];
+const FIREFLY: Rgb = [0xff, 0xcf, 0x78];
+const MOON: Rgb = [0xff, 0xe5, 0xa2];
+const STAR: Rgb = [0xc1, 0xc6, 0xff];
+const TRACK: Rgb = [0xa1, 0xa9, 0xc7];
+const NIGHT: Rgb = [0x08, 0x0c, 0x18];
 
 const MAX_STEP = 0.1;
 const STEM_RISE_RATE = 30;
@@ -75,9 +75,8 @@ export function mix(from: Rgb, to: Rgb, amount: number): Rgb {
   return [0, 1, 2].map((c) => Math.round(from[c] + (to[c] - from[c]) * a)) as unknown as Rgb;
 }
 
-/** On a light terminal a dimmer light fades into the paper. */
 export function shade(color: Rgb, light: number): Rgb {
-  return mix(WHITE, color, 0.18 + 0.82 * light);
+  return mix(NIGHT, color, 0.18 + 0.82 * light);
 }
 
 export const css = (rgb: Rgb) => `rgb(${rgb[0]} ${rgb[1]} ${rgb[2]})`;

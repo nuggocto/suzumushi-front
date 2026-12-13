@@ -16,8 +16,8 @@ const nixCommand = `nix --extra-experimental-features 'nix-command flakes' \\
 
 <Layout title="Install" description="Install Suzumushi on Linux and set up your first local audio library.">
   <section class="page-head shell">
-    <h1 class="display">Install Suzumushi.</h1>
-    <p>Install the prebuilt binary on x86-64 GNU/Linux (glibc 2.35+), or choose the AUR package for Arch Linux, the Nix flake, or build from source. Then create your library below. The current release is version {SITE.version}.</p>
+    <h1 class="display">Install</h1>
+    <p>Get Suzumushi v{SITE.version} for Linux, then <a href="#first-library">set up your library</a>. Choose the installer, <a href="#arch-title">Arch Linux</a>, <a href="#nixos">NixOS</a>, or a <a href="#source-title">source build</a>.</p>
   </section>
 
   <div class="shell">
@@ -78,7 +78,7 @@ const nixCommand = `nix --extra-experimental-features 'nix-command flakes' \\
   </div>
 
   <section id="first-library" class="library shell" aria-labelledby="first-library-title">
-    <h2 id="first-library-title" class="display">Set up your first library.</h2>
+    <h2 id="first-library-title" class="display">Your library</h2>
     <p class="measure">Run these commands from the folder where you want to keep your Suzumushi library. The player reads audio inside that library; it doesn't automatically scan your Music folder.</p>
 
     <ol class="library-steps">

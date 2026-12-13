@@ -344,25 +344,28 @@ const releases = [
 
 <Layout title="Changelog" description={`The Suzumushi release history, through version ${SITE.version}.`}>
   <section class="page-head shell">
-    <h1 class="display">Changelog.</h1>
+    <h1 class="display">Changelog</h1>
     <p>What changed in each Suzumushi release.</p>
   </section>
 
   <div class="shell">
     {
       releases.map((release, index) => (
-        <article class="entry">
+        <article class="entry" id={`v${release.version}`}>
           <p class="mono release-meta">
-            <span class="ink">v{release.version}</span>
+            <a href={`#v${release.version}`}>v{release.version}</a>
             {index === 0 && <span class="brass">current</span>}
             <span class="release-date">{release.date}</span>
           </p>
           <div class="stack">
             <h2 class="title">{release.label}</h2>
             <p class="ink">{release.summary}</p>
-            <ul>
-              {release.changes.map((change) => <li>{change}</li>)}
-            </ul>
+            <details open={index === 0}>
+              <summary>Release notes</summary>
+              <ul>
+                {release.changes.map((change) => <li>{change}</li>)}
+              </ul>
+            </details>
           </div>
         </article>
       ))
@@ -389,6 +392,9 @@ const releases = [
     flex-basis: 100%;
   }
 
+  ul { margin-top: 1rem; }
+  article:target .title { color: var(--brass); }
+
   li {
     overflow-wrap: anywhere;
   }
@@ -404,7 +410,7 @@ const releases = [
     }
 
     .release-links {
-      margin-left: 19rem;
+      margin-left: 31%;
     }
   }
 </style>

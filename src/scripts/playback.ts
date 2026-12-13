@@ -145,19 +145,19 @@ export function createPlayback(
     notify(state.status);
   }
 
-  function neighbour(step: 1 | -1): string | undefined {
+  function neighbour(step: 1 | -1, wrap = false): string | undefined {
     const order = state.shuffle ? shuffleOrder : state.queue;
     if (!order.length) return;
     const current = gap === null && state.current ? order.indexOf(state.current) : -1;
     const slot = state.shuffle ? shuffleCursor + 1 : (gap ?? state.queueSelection);
     const index = current >= 0 ? current + step : step === 1 ? slot : slot - 1;
     if (order[index]) return order[index];
-    if (state.repeat === "queue") return step === 1 ? order[0] : order.at(-1);
+    if (wrap || state.repeat === "queue") return step === 1 ? order[0] : order.at(-1);
   }
 
-  function skip(step: 1 | -1) {
+  function skip(step: 1 | -1, { wrap = false } = {}) {
     if (!state.queue.length) return stop();
-    const next = neighbour(step);
+    const next = neighbour(step, wrap);
     if (!next) {
       if (step === 1 && state.status !== "Stopped") stop("End of queue");
       else notify("End of queue");

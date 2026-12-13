@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 54 42" shape-rendering="crispEdges" fill="#fff3d3" stroke="#0a0c1a" stroke-width="2" paint-order="stroke">
+  <title>Suzu, a bell cricket holding a little gold bell</title>
+  <g class="legs">
+    <path d="M19 30h-4v-2h-4v2H9v3H7v4H4v2h6v-5h2v-3h2v2h5Zm12 0h4v-2h4v2h2v3h2v4h3v2h-6v-5h-2v-3h-2v2h-5Z" fill="#c6a9ec"/>
+    <path d="M21 33h3v6h-2v2h-6v-2h2v-1h3Zm8 0h-3v6h2v2h6v-2h-2v-1h-3Z"/>
+  </g>
+  <g class="torso">
+    <path d="M17 23h16v9h-2v3h-3v1h-6v-1h-3v-3h-2Z" fill="#a28ac9"/>
+    <path d="M21 28h8v5h-8zm2 6h4v1h-4z" stroke="none" fill="#ffce77"/>
+    <path d="M20 30h10v2H20Zm1 3h8v1h-8Z" stroke="none" fill="#292446"/>
+    <path class="arm" d="M16 24h3v3h-2v1h-3v-1h-2v-2h-2v-4h3v2h1v2h2Z"/>
+    <g class="chime">
+      <path d="M31 24h6v-2h4v3h-2v1h-3v1h-5Z"/>
+      <path fill="#ffd36f" d="M40 23h6v6h2v1h1v3h1v1h1v2H40v-2h1v-1h1v-3h1v-1h2v-5h-5Zm4 14h3v2h-3Z"/>
+      <path stroke="none" fill="#fff3d3" d="M43 31h1v2h-1zm1-1h1v1h-1zm-3 4h6v1h-6Z"/>
+      <path stroke="none" fill="#ef883e" d="M41 35h10v1H41Zm7-4h1v3h-1Zm-1 2h1v1h-1Z"/>
+    </g>
+    <g class="head">
+      <g fill="#ffcf78">
+        <path d="M6 2h5v1h2v2h2v2h2v2h2v4h-2v-3h-2V8h-2V6h-2V5H6Zm38 0h-5v1h-2v2h-2v2h-2v2h-2v4h2v-3h2V8h2V6h2V5h5Z"/>
+      </g>
+      <path d="M21 10h8v1h3v1h2v2h2v3h1v6h-2v2h-2v1h-3v1H20v-1h-3v-1h-2v-2h-2v-6h1v-3h2v-2h2v-1h3Z"/>
+      <g stroke="none">
+        <path fill="#e1c0b3" d="M13 21h1v2h2v1h2v1h4v1h6v-1h4v-1h2v-1h2v-2h1v2h-2v2h-2v1h-3v1H20v-1h-3v-1h-2v-2h-2Z"/>
+        <path fill="#ff986e" d="M15 21h4v2h-4zm16 0h4v2h-4z"/>
+        <g fill="#100f1f">
+          <path class="eyes" d="M18 16h3v5h-3zm11 0h3v5h-3z"/>
+          <path class="smile" display="none" d="M17 18h1v-1h3v1h1v2h-1v-1h-3v1h-1zm11 0h1v-1h3v1h1v2h-1v-1h-3v1h-1z"/>
+          <path d="M23 21h1v1h2v-1h1v2h-4Z"/>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>
