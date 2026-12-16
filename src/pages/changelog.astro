@@ -4,6 +4,19 @@ import { SITE } from "../data/site";
 
 const releases = [
   {
+    version: "1.4.6",
+    date: "16 December 2026",
+    label: "Reliable terminal shutdown and faster spectrum analysis",
+    summary:
+      "Closing a detached terminal now stops the player and releases the library lock, even when the terminal sends no hangup signal.",
+    changes: [
+      "Prevents the input reader from consuming a full CPU core after a detached terminal closes.",
+      "Sends desktop controls the applied volume, shuffle and repeat settings without first reporting the old values.",
+      "Uses hardware fused multiply-add for spectrum analysis on compatible CPUs and keeps support for older x86-64 machines.",
+      "Reduces temporary allocations when scanning the library and selecting an audio output configuration.",
+    ],
+  },
+  {
     version: "1.4.5",
     date: "12 December 2026",
     label: "Reliable resume and safer library paths",

@@ -22,7 +22,7 @@ after pushes to the `shrek` branch. Production is available at
 
 ## Terminal demo
 
-The browser demo follows the light-terminal UI of Suzumushi v1.4.5. Each demo
+The browser demo follows the light-terminal UI of Suzumushi v1.4.6. Each demo
 MP3 in `public/audio/` has a matching `.bin` file of spectrum levels. The bell
 sound is separate. The browser reads the levels at the audio playback position
 so the meadow follows the same track after a seek.

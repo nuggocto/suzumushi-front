@@ -4,8 +4,8 @@
 # Safe to pipe into sh: main runs only after the shell has read the last line.
 set -eu
 umask 077
-version='1.4.5'
-expected='61e65457c6119e7d6f576f17b9e3e64cd37bc394e265250121ca8cca00baece4'
+version='1.4.6'
+expected='630d6541ea040a2a3c5afc87a3fe7e534a159e48f11d3cd3fd99d0a02980a7d3'
 base_url="https://github.com/nuggocto/suzumushi/releases/download/v$version"
 work=''
 staging=''
