@@ -99,3 +99,41 @@ test("shuffle keeps the remaining tracks reachable after removal", () => {
   p.finishTrack();
   assert.equal(p.state.status, "Stopped");
 });
+
+test("the deck distinguishes a stopped queue from an empty queue after removal", () => {
+  for (const stopFirst of [true, false]) {
+    const p = player();
+    if (stopFirst) p.stop();
+    p.removeSelected();
+    if (!stopFirst) p.stop();
+    assert.equal(p.state.current, null);
+    assert.equal(p.deckTitle, "Stopped");
+    p.clearQueue();
+    assert.equal(p.deckTitle, "Queue empty");
+  }
+});
+
+test("seeking past the end skips forward and preserves playback mode", () => {
+  for (const status of ["Paused", "Playing"]) {
+    const p = player();
+    if (status === "Playing") p.playPause();
+    p.seek(58);
+    p.seek(5);
+    assert.equal(p.state.status, status);
+    assert.equal(p.state.position, 0);
+    assert.equal(p.state.current, "b");
+    assert.equal(p.deckTitle, "b");
+  }
+});
+
+test("seeking exactly to the end respects repeat one while overshooting skips", () => {
+  const p = player();
+  p.cycleRepeat();
+  p.cycleRepeat();
+  p.seek(60);
+  assert.equal(p.state.current, "a");
+  assert.equal(p.state.position, 0);
+  p.seek(61);
+  assert.equal(p.state.current, "b");
+  assert.equal(p.state.status, "Paused");
+});

@@ -737,6 +737,7 @@ const touchKeys = [
       samples.setAttribute("d", path);
     }
 
+    const deckTitle = deck.querySelector("[data-track]")!;
     let displayedTrack: string | null = null;
     const wave = deck.querySelector<HTMLElement>(".wave")!;
     new ResizeObserver(() => {
@@ -749,11 +750,11 @@ const touchKeys = [
       muteButton.setAttribute("aria-pressed", String(state.muted));
       volumeSlider.value = String(state.volume);
       seekSlider.disabled = !player.current || player.status === "Stopped";
+      if (deckTitle.textContent !== controls.deckTitle) deckTitle.textContent = controls.deckTitle;
       if (displayedTrack === player.current) return;
       displayedTrack = player.current;
       const track = displayedTrack ? TRACKS[displayedTrack] : null;
       if (track) dancer.style.setProperty("--beat", `${track.duration / track.beats}s`);
-      deck.querySelector("[data-track]")!.textContent = track?.title ?? "Queue empty";
       deck.querySelector("[data-length]")!.textContent = track ? time(track.duration) : "--:--";
       seekSlider.max = String(track?.duration ?? 0);
       drawSamples(track?.spectrum);

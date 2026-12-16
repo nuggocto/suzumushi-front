@@ -168,13 +168,16 @@ export function createPlayback(
   }
 
   function finishTrack() {
-    if (state.status !== "Playing") return;
+    if (state.status === "Playing") advanceAfterFinish();
+  }
+
+  function advanceAfterFinish() {
     if (state.repeat === "one" && gap === null) {
       state.position = 0;
       return;
     }
     const next = neighbour(1);
-    if (next) startTrack(next, "Playing");
+    if (next) startTrack(next, state.status);
     else stop("Queue finished");
   }
 
@@ -195,12 +198,19 @@ export function createPlayback(
       return;
     }
     const track = tracks[state.current];
-    state.position = Math.min(Math.max(state.position + seconds, 0), track.duration);
+    const target = Math.max(state.position + seconds, 0);
+    if (target > track.duration) return skip(1);
+    if (target === track.duration) return advanceAfterFinish();
+    state.position = target;
     notify("Seeked");
   }
 
   return {
     state,
+    get deckTitle() {
+      if (state.current) return tracks[state.current].title;
+      return state.queue.length ? "Stopped" : "Queue empty";
+    },
     append,
     moveSelected,
     removeSelected,
